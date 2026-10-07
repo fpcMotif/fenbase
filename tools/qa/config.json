@@ -1,0 +1,42 @@
+{
+  "project": "fenbase",
+  "surface": "web",
+  "choice": "agent-browser for exploration and visible-result smoke; existing regression and rendering suites remain authoritative",
+  "commands": {
+    "dev": {
+      "cwd": ".",
+      "argv": ["bun", "run", "dev"]
+    },
+    "demo:dev": {
+      "cwd": ".",
+      "argv": ["bun", "run", "demo:dev"]
+    },
+    "demo:verify": {
+      "cwd": ".",
+      "argv": ["bun", "run", "demo:verify"]
+    },
+    "oa:verify": {
+      "cwd": ".",
+      "argv": ["bun", "run", "oa:verify"]
+    },
+    "build": {
+      "cwd": ".",
+      "argv": ["bun", "run", "build"]
+    },
+    "test": {
+      "argv": ["bun", "run", "test"],
+      "scoped": true
+    },
+    "e2e": {
+      "cwd": ".",
+      "argv": ["bun", "run", "e2e"]
+    },
+    "check": {
+      "cwd": ".",
+      "argv": ["bun", "run", "check"]
+    },
+    "harness:check": {
+      "argv": ["bun", "--no-env-file", "tools/qa/self-check.mjs"]
+    }
+  }
+}

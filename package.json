@@ -16,6 +16,12 @@
     }
   ],
   "scripts": {
+    "qa": "bun --no-env-file tools/qa/run.mjs",
+    "qa:check": "bun --no-env-file tools/qa/self-check.mjs",
+    "qa:browser": "bun --no-env-file tools/qa/run.mjs browser",
+    "qa:smoke": "bun --no-env-file tools/qa/run.mjs smoke",
+    "qa:setup": "bun --no-env-file tools/qa/run.mjs setup",
+    "qa:doctor": "bun --no-env-file tools/qa/run.mjs doctor",
     "nocobase": "nocobase-v1",
     "pm": "nocobase-v1 pm",
     "pm2": "nocobase-v1 pm2",
