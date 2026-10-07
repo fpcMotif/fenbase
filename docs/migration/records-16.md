@@ -1,6 +1,6 @@
 # M1.5 draft requests rendered from the published definition
 
-Issue: [#16](https://github.com/fpcMotif/fenbase/issues/16), parent [#1](https://github.com/fpcMotif/fenbase/issues/1). Decision record: [ADR-0007](../adr/0007-requests-pinned-to-published-versions.md). Glossary: `CONTEXT.md`, "Requests". Builds on [definition-15.md](definition-15.md) and [membership-14.md](membership-14.md).
+Issue: [#16](https://github.com/fpcMotif/fenbase/issues/16), parent [#1](https://github.com/fpcMotif/fenbase/issues/1). Decision record: [ADR-0007](../adr/0007-requests-pinned-to-published-versions.md). Glossary: `GLOSSARY.md`, "Requests". Builds on [definition-15.md](definition-15.md) and [membership-14.md](membership-14.md).
 
 ## At a glance
 

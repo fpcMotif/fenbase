@@ -48,6 +48,14 @@ Paths in this table are repository-relative. “Unavailable” means not verifie
 
 No capability is currently classified **eligible for later retirement**: that requires actual consumer, job, callback, active-execution and retention evidence. Missing production access must remain an explicit discovery limitation.
 
+## Company-demo direction
+
+[ADR-0008](../adr/0008-fenbase-owns-approvals-feishu-is-an-integration.md) accepts Fenbase as the custom OA workflow authority.
+Feishu will expose synchronized approval tasks through verified third-party approval capabilities.
+The [company demo plan](company-oa-demo.md) adds process selection and live integration acceptance beyond standalone M1.
+This is an accepted direction with pending implementation, not evidence of a working Feishu connection.
+Existing M1 tickets and retained systems remain unchanged; reconcile remote planning before starting integration work.
+
 ## Next work
 
 [#14](https://github.com/fpcMotif/fenbase/issues/14) established application membership and backend permissions ([evidence](membership-14.md)). [#10](https://github.com/fpcMotif/fenbase/issues/10) tooling enforcement is merged ([evidence](tooling-10.md)). [#15](https://github.com/fpcMotif/fenbase/issues/15) added the versioned application definition and builder ([evidence](definition-15.md)). [#16](https://github.com/fpcMotif/fenbase/issues/16) added draft requests rendered from the published definition ([evidence](records-16.md)). [#17](https://github.com/fpcMotif/fenbase/issues/17) added submission and one versioned review on the same requests ([evidence](approval-17.md)). [#18](https://github.com/fpcMotif/fenbase/issues/18), protected attachments, is the next executable ticket. Preserve expense and ERP/CRM reference material throughout. Passing this baseline is not M1 application acceptance or production readiness.

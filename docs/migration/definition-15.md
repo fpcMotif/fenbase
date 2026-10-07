@@ -1,6 +1,6 @@
 # M1.4 versioned application definition
 
-Issue: [#15](https://github.com/fpcMotif/fenbase/issues/15), parent [#1](https://github.com/fpcMotif/fenbase/issues/1). Decision record: [ADR-0006](../adr/0006-versioned-application-definitions.md). Glossary: `CONTEXT.md`, "Application Definition". Builds on [membership-14.md](membership-14.md).
+Issue: [#15](https://github.com/fpcMotif/fenbase/issues/15), parent [#1](https://github.com/fpcMotif/fenbase/issues/1). Decision record: [ADR-0006](../adr/0006-versioned-application-definitions.md). Glossary: `GLOSSARY.md`, "Application Definition". Builds on [membership-14.md](membership-14.md).
 
 ## At a glance
 

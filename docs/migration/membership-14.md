@@ -1,6 +1,6 @@
 # M1.3 application membership and backend permissions
 
-Issue: [#14](https://github.com/fpcMotif/fenbase/issues/14), parent [#1](https://github.com/fpcMotif/fenbase/issues/1). Decision record: [ADR-0005](../adr/0005-application-membership-and-capability-grants.md). Glossary: `CONTEXT.md`, "Application Membership".
+Issue: [#14](https://github.com/fpcMotif/fenbase/issues/14), parent [#1](https://github.com/fpcMotif/fenbase/issues/1). Decision record: [ADR-0005](../adr/0005-application-membership-and-capability-grants.md). Glossary: `GLOSSARY.md`, "Application Membership".
 
 ## Current contracts
 
