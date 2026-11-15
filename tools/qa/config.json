@@ -37,6 +37,22 @@
     },
     "harness:check": {
       "argv": ["bun", "--no-env-file", "tools/qa/self-check.mjs"]
+    },
+    "readiness:doctor": {
+      "cwd": ".",
+      "argv": ["bun", "run", "readiness:doctor"]
+    },
+    "readiness:status": {
+      "cwd": ".",
+      "argv": ["bun", "run", "readiness:status-human"]
+    },
+    "readiness:feedback-preview": {
+      "cwd": ".",
+      "argv": ["bun", "run", "readiness:feedback-preview"]
+    },
+    "workflow:check": {
+      "cwd": ".",
+      "argv": ["bun", "run", "workflow:self-test"]
     }
   }
 }

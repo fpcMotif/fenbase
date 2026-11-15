@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "project": "fenbase",
+  "stateMachineModule": "convex/workflowStateMachine.ts",
+  "mermaidDiagram": "docs/migration/fenbase-workflow.mmd",
+  "flows": [
+    {
+      "id": "membership-lifecycle",
+      "domain": "membership",
+      "adr": "docs/adr/0005-application-membership-and-capability-grants.md",
+      "modules": [
+        {
+          "path": "convex/memberships.ts",
+          "exports": ["listMine", "listMembers", "setMemberStatus", "assignGrant", "revokeGrant", "getMyAccess"]
+        },
+        {
+          "path": "convex/membershipModel.ts",
+          "exports": [
+            "requireApplicationPrincipal",
+            "canConfigureApplication",
+            "canReadAllRecords",
+            "canSubmitRequests",
+            "isEligibleReviewer",
+            "isActiveReviewer",
+            "assertManageableTarget"
+          ]
+        }
+      ],
+      "requiredErrorCodes": ["APPLICATION_ACCESS_DENIED", "MEMBERSHIP_INACTIVE", "SELF_ADMINISTRATION_DENIED"]
+    },
+    {
+      "id": "definition-version-lifecycle",
+      "domain": "definition",
+      "adr": "docs/adr/0006-versioned-application-definitions.md",
+      "modules": [
+        {
+          "path": "convex/applicationDefinitions.ts",
+          "exports": ["getBuilderState", "getPublishedVersion", "saveDraft", "publish"]
+        },
+        {
+          "path": "convex/definitionModel.ts",
+          "exports": ["validateDefinition", "withTrimmedLabels", "canonicalJson", "publishedKeysOf"]
+        }
+      ],
+      "requiredErrorCodes": [
+        "DEFINITION_NOT_FOUND",
+        "DEFINITION_REVISION_CONFLICT",
+        "DEFINITION_NOTHING_TO_PUBLISH",
+        "DEFINITION_REVIEWER_INVALID"
+      ]
+    },
+    {
+      "id": "request-approval-lifecycle",
+      "domain": "request",
+      "adr": "docs/adr/0007-requests-pinned-to-published-versions.md",
+      "modules": [
+        {
+          "path": "convex/requests.ts",
+          "exports": ["create", "update", "remove", "get", "list"]
+        },
+        {
+          "path": "convex/requestValues.ts",
+          "exports": ["isCalendarDate", "normalizeRequestValues", "validateRequestValues"]
+        },
+        {
+          "path": "convex/workflowStateMachine.ts",
+          "exports": ["transitionRequestLifecycle", "renderFenbaseWorkflowMermaid"]
+        }
+      ],
+      "requiredErrorCodes": [
+        "RECORD_NOT_FOUND",
+        "RECORD_REVISION_CONFLICT",
+        "RECORD_OPERATION_CONFLICT",
+        "RECORD_DEFINITION_OUTDATED"
+      ]
+    },
+    {
+      "id": "feishu-sync-projection",
+      "domain": "feishuSync",
+      "adr": "docs/adr/0008-fenbase-owns-approvals-feishu-is-an-integration.md",
+      "modules": [
+        {
+          "path": "convex/workflowStateMachine.ts",
+          "exports": ["transitionFeishuSyncProjection", "FENBASE_WORKFLOW_TRANSITIONS"]
+        }
+      ],
+      "requiredErrorCodes": ["FEISHU_STALE_DELIVERY_IGNORED", "FEISHU_BUSINESS_STATE_REQUIRED"]
+    }
+  ]
+}

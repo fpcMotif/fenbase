@@ -1,0 +1,18 @@
+{
+  "packages/core/client/src/locale/zh-CN.json": [
+    "Cascade Select",
+    "Cascade select",
+    "Cascade select settings",
+    "Display style",
+    "The current button is hidden and cannot be clicked (this message is only visible when the UI Editor is active)."
+  ],
+  "packages/plugins/@nocobase/plugin-action-duplicate/src/locale/zh-CN.json": [
+    "Bulk edit",
+    "Data will be updated",
+    "Entire collection"
+  ],
+  "packages/plugins/@nocobase/plugin-ui-templates/src/locale/zh-CN.json": ["Target UID"],
+  "packages/plugins/@nocobase/plugin-workflow/src/locale/zh-CN.json": [
+    "If the number of loop calls is too large, there will be performance issues."
+  ]
+}

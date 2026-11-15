@@ -153,6 +153,16 @@ export async function verifyMigration(options: { isDryRun: boolean }): Promise<V
     ),
   );
 
+  function parseJsonc(raw: string) {
+    const withoutComments = raw.replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (match) =>
+      match.startsWith('"') ? match : '',
+    );
+    const withoutTrailingCommas = withoutComments.replace(/"(?:\\.|[^"\\])*"|,\s*([}\]])/g, (match, closing: string) =>
+      match.startsWith('"') ? match : closing,
+    );
+    return JSON.parse(withoutTrailingCommas);
+  }
+
   // 3. Cloudflare Pages Configuration
   checks.push(
     await runCheck(
@@ -164,7 +174,7 @@ export async function verifyMigration(options: { isDryRun: boolean }): Promise<V
         if (!existsSync(path)) {
           return { ok: false, message: 'wrangler.jsonc missing at project root' };
         }
-        const content = JSON.parse(readFileSync(path, 'utf-8'));
+        const content = parseJsonc(readFileSync(path, 'utf-8'));
         const hasCompat =
           Array.isArray(content.compatibility_flags) && content.compatibility_flags.includes('nodejs_compat');
         const hasOutputDir = Boolean(content.pages_build_output_dir);

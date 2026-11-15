@@ -181,6 +181,52 @@ export const getPublishedVersion = query({
   },
 });
 
+async function requireHead(
+  ctx: QueryCtx | MutationCtx,
+  applicationId: Id<'applications'>,
+  message = 'Save a draft before publishing',
+): Promise<Doc<'applicationDefinitions'>> {
+  const head = await findHead(ctx, applicationId);
+  if (!head) throw definitionError('DEFINITION_NOT_FOUND', message);
+  return head;
+}
+
+async function writeDraft(
+  ctx: MutationCtx,
+  principal: ApplicationPrincipal,
+  head: Doc<'applicationDefinitions'> | null,
+  rawDefinition: Definition,
+): Promise<{ revision: number }> {
+  const definition = withTrimmedLabels(rawDefinition);
+  await assertValidDefinition(ctx, principal, definition, publishedKeysOf(await currentDefinition(ctx, head)));
+
+  const updatedAt = Date.now();
+  if (!head) {
+    await ctx.db.insert('applicationDefinitions', {
+      applicationId: principal.applicationId,
+      organizationId: principal.organizationId,
+      draft: definition,
+      revision: 1,
+      publishedRevision: null,
+      currentVersionId: null,
+      latestVersion: 0,
+      updatedAt,
+      updatedByMembershipId: principal.membershipId,
+    });
+    return { revision: 1 };
+  }
+  if (canonicalJson(head.draft) === canonicalJson(definition)) return { revision: head.revision };
+
+  const revision = head.revision + 1;
+  await ctx.db.patch(head._id, {
+    draft: definition,
+    revision,
+    updatedAt,
+    updatedByMembershipId: principal.membershipId,
+  });
+  return { revision };
+}
+
 export const saveDraft = mutation({
   args: { applicationId: v.id('applications'), expectedRevision: v.number(), definition: definitionValidator },
   returns: v.object({ revision: v.number() }),
@@ -189,34 +235,7 @@ export const saveDraft = mutation({
     const head = await findHead(ctx, principal.applicationId);
     const currentRevision = head?.revision ?? 0;
     if (args.expectedRevision !== currentRevision) throw revisionConflict(currentRevision);
-    const definition = withTrimmedLabels(args.definition);
-    await assertValidDefinition(ctx, principal, definition, publishedKeysOf(await currentDefinition(ctx, head)));
-
-    const updatedAt = Date.now();
-    if (!head) {
-      await ctx.db.insert('applicationDefinitions', {
-        applicationId: principal.applicationId,
-        organizationId: principal.organizationId,
-        draft: definition,
-        revision: 1,
-        publishedRevision: null,
-        currentVersionId: null,
-        latestVersion: 0,
-        updatedAt,
-        updatedByMembershipId: principal.membershipId,
-      });
-      return { revision: 1 };
-    }
-    if (canonicalJson(head.draft) === canonicalJson(definition)) return { revision: head.revision };
-
-    const revision = head.revision + 1;
-    await ctx.db.patch(head._id, {
-      draft: definition,
-      revision,
-      updatedAt,
-      updatedByMembershipId: principal.membershipId,
-    });
-    return { revision };
+    return writeDraft(ctx, principal, head, args.definition);
   },
 });
 
@@ -229,8 +248,7 @@ export const publish = mutation({
   }),
   handler: async (ctx, args) => {
     const principal = await requireBuilder(ctx, args.applicationId);
-    const head = await findHead(ctx, principal.applicationId);
-    if (!head) throw definitionError('DEFINITION_NOT_FOUND', 'Save a draft before publishing');
+    const head = await requireHead(ctx, principal.applicationId);
     if (args.expectedRevision !== head.revision) throw revisionConflict(head.revision);
     const current = await currentDefinition(ctx, head);
     if (

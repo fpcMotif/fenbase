@@ -177,6 +177,78 @@ async function requireEditable(
   return { principal, row };
 }
 
+async function createDraft(
+  ctx: MutationCtx,
+  args: {
+    applicationId: Id<'applications'>;
+    definitionVersionId: Id<'applicationDefinitionVersions'>;
+    operationId: string;
+    values: Record<string, string | number | boolean>;
+  },
+) {
+  const principal = await requireApplicationPrincipal(ctx, args.applicationId);
+  assertCanSubmitRequests(principal);
+  assertOperationId(args.operationId);
+
+  const values = normalizeRequestValues(args.values);
+  const previous = await ctx.db
+    .query('requests')
+    .withIndex('by_requester_operation', (q) =>
+      q.eq('requesterMembershipId', principal.membershipId).eq('operationId', args.operationId),
+    )
+    .first();
+  if (previous) {
+    if (previous.operationFingerprint !== (await fingerprint(args.definitionVersionId, values))) {
+      throw requestError('RECORD_OPERATION_CONFLICT', 'This operation id was already used for different values');
+    }
+    return { requestId: previous._id, revision: previous.revision, version: previous.version, created: false };
+  }
+
+  const head = await findHead(ctx, principal.applicationId);
+  if (!head?.currentVersionId) {
+    throw new ConvexError({ code: 'DEFINITION_NOT_FOUND', message: 'This application has no published definition' });
+  }
+  if (head.currentVersionId !== args.definitionVersionId) {
+    throw new ConvexError({
+      code: 'RECORD_DEFINITION_OUTDATED',
+      message: 'A newer version of this form was published',
+      currentVersionId: head.currentVersionId,
+    });
+  }
+  const version = await ctx.db.get(head.currentVersionId);
+  if (!version || version.applicationId !== principal.applicationId) {
+    throw new ConvexError({ code: 'DEFINITION_VERSION_NOT_FOUND', message: 'Definition version not found' });
+  }
+  assertValidValues(version.definition, values);
+
+  const counter = await findCounter(ctx, principal.applicationId);
+  const count = counter?.count ?? 0;
+  if (count >= MAX_REQUESTS_PER_APPLICATION) {
+    throw requestError(
+      'RECORD_APPLICATION_FULL',
+      `An application holds at most ${MAX_REQUESTS_PER_APPLICATION} requests`,
+    );
+  }
+  if (counter) await ctx.db.patch(counter._id, { count: count + 1 });
+  else await ctx.db.insert('requestCounts', { applicationId: principal.applicationId, count: 1 });
+
+  const requestId = await ctx.db.insert('requests', {
+    applicationId: principal.applicationId,
+    organizationId: principal.organizationId,
+    requesterMembershipId: principal.membershipId,
+    definitionVersionId: version._id,
+    version: version.version,
+    policyPreset: version.definition.policyPreset,
+    state: 'draft',
+    revision: 1,
+    operationId: args.operationId,
+    operationFingerprint: await fingerprint(version._id, values),
+    values,
+    updatedAt: Date.now(),
+  });
+  return { requestId, revision: 1, version: version.version, created: true };
+}
+
 export const create = mutation({
   args: {
     applicationId: v.id('applications'),
@@ -190,69 +262,7 @@ export const create = mutation({
     version: v.number(),
     created: v.boolean(),
   }),
-  handler: async (ctx, args) => {
-    const principal = await requireApplicationPrincipal(ctx, args.applicationId);
-    assertCanSubmitRequests(principal);
-    assertOperationId(args.operationId);
-
-    const values = normalizeRequestValues(args.values);
-    const previous = await ctx.db
-      .query('requests')
-      .withIndex('by_requester_operation', (q) =>
-        q.eq('requesterMembershipId', principal.membershipId).eq('operationId', args.operationId),
-      )
-      .first();
-    if (previous) {
-      if (previous.operationFingerprint !== (await fingerprint(args.definitionVersionId, values))) {
-        throw requestError('RECORD_OPERATION_CONFLICT', 'This operation id was already used for different values');
-      }
-      return { requestId: previous._id, revision: previous.revision, version: previous.version, created: false };
-    }
-
-    const head = await findHead(ctx, principal.applicationId);
-    if (!head?.currentVersionId) {
-      throw new ConvexError({ code: 'DEFINITION_NOT_FOUND', message: 'This application has no published definition' });
-    }
-    if (head.currentVersionId !== args.definitionVersionId) {
-      throw new ConvexError({
-        code: 'RECORD_DEFINITION_OUTDATED',
-        message: 'A newer version of this form was published',
-        currentVersionId: head.currentVersionId,
-      });
-    }
-    const version = await ctx.db.get(head.currentVersionId);
-    if (!version || version.applicationId !== principal.applicationId) {
-      throw new ConvexError({ code: 'DEFINITION_VERSION_NOT_FOUND', message: 'Definition version not found' });
-    }
-    assertValidValues(version.definition, values);
-
-    const counter = await findCounter(ctx, principal.applicationId);
-    const count = counter?.count ?? 0;
-    if (count >= MAX_REQUESTS_PER_APPLICATION) {
-      throw requestError(
-        'RECORD_APPLICATION_FULL',
-        `An application holds at most ${MAX_REQUESTS_PER_APPLICATION} requests`,
-      );
-    }
-    if (counter) await ctx.db.patch(counter._id, { count: count + 1 });
-    else await ctx.db.insert('requestCounts', { applicationId: principal.applicationId, count: 1 });
-
-    const requestId = await ctx.db.insert('requests', {
-      applicationId: principal.applicationId,
-      organizationId: principal.organizationId,
-      requesterMembershipId: principal.membershipId,
-      definitionVersionId: version._id,
-      version: version.version,
-      policyPreset: version.definition.policyPreset,
-      state: 'draft',
-      revision: 1,
-      operationId: args.operationId,
-      operationFingerprint: await fingerprint(version._id, values),
-      values,
-      updatedAt: Date.now(),
-    });
-    return { requestId, revision: 1, version: version.version, created: true };
-  },
+  handler: async (ctx, args) => createDraft(ctx, args),
 });
 
 export const update = mutation({

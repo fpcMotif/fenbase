@@ -54,6 +54,7 @@ function repository() {
     '.oxlintrc.boundaries.json',
     '.oxfmtrc.json',
     'tsconfig.oxlint.json',
+    'scripts/oxlint-plugin-fenbase.mjs',
   ]) {
     fs.copyFileSync(path.join(source, file), path.join(root, file));
   }
@@ -83,6 +84,16 @@ test('index and PR-base checks enforce any, promise, void, and hook rules', () =
     ],
     ['export const values = [1];\nvalues.forEach(async () => { await Promise.resolve(1); });\n', 'no-misused-promises'],
     ['export function handler(): void { console.log(1); }\nexport const sentinel = void 0;\n', ''],
+    [
+      'export function onClick() {\n  (async () => {\n    await Promise.resolve(1);\n  })().catch(console.error);\n}\n',
+      'no-async-iife',
+    ],
+    [
+      'async function save() {\n  await Promise.resolve(1);\n}\nexport function onClick() {\n  save().catch(console.error);\n}\n',
+      '',
+    ],
+    ['import React from \'react\';\nexport const Logo = () => <img src="/logo.png" />;\n', 'alt-text'],
+    ['import React from \'react\';\nexport const Logo = () => <img src="/logo.png" alt="Fenbase" />;\n', ''],
   ]) {
     fs.writeFileSync(file, text);
     git(root, 'add', '.');

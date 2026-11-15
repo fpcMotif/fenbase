@@ -2,9 +2,19 @@
   "categories": { "correctness": "off" },
   "overrides": [
     {
-      "files": ["**/client-v2/**/*.{ts,tsx,js,jsx}"],
+      "files": ["**/client-v2/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": ["@nocobase/client", "@nocobase/client/*", "**/client/**"] }]
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@nocobase/client", "@nocobase/client/*", "**/client/**"],
+                "message": "client-v2 must not import the v1 client. Use @nocobase/client-v2 or @nocobase/flow-engine; v1 may import v2, never the reverse."
+              }
+            ]
+          }
+        ]
       }
     }
   ],

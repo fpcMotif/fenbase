@@ -53,5 +53,4 @@ Native rule coverage does not establish complete historical rule parity.
 Supported root mappings are restored for introduced code.
 Docs overrides restore supported recommendations and Biome mappings labeled same for introduced docs code.
 Unsupported and approximate mappings remain explicit exceptions in the rule inventory.
-See [Issue 10 evidence](../migration/tooling-10.md) for commands, coverage, timings, and limits.
 Live workflow and required-status evidence belongs to [PR 20](https://github.com/fpcMotif/fenbase/pull/20).

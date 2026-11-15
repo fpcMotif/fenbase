@@ -166,6 +166,22 @@ function head(ctx: TestContext): TestDoc {
 
 beforeEach(() => signIn(null));
 
+function argKeys(registered: unknown): string[] {
+  const exportArgs = Reflect.get(registered as object, 'exportArgs');
+  const parsed = JSON.parse((exportArgs as () => string)()) as { type: string; value: Record<string, unknown> };
+  expect(parsed.type).toBe('object');
+  return Object.keys(parsed.value).sort();
+}
+
+describe('definition argument contract', () => {
+  it('accepts only documented top-level arguments', () => {
+    expect(argKeys(getBuilderState)).toEqual(['applicationId']);
+    expect(argKeys(getPublishedVersion)).toEqual(['applicationId', 'versionId']);
+    expect(argKeys(saveDraft)).toEqual(['applicationId', 'definition', 'expectedRevision']);
+    expect(argKeys(publish)).toEqual(['applicationId', 'expectedRevision']);
+  });
+});
+
 describe('definition authorization', () => {
   it('rejects saves and publishes by members without configureApplication before any write', async () => {
     const ctx = fixtureContext();
@@ -557,5 +573,22 @@ describe('definition lifecycle', () => {
         versionId: (v1 as { versionId: string }).versionId,
       }),
     ).toMatchObject({ version: 1 });
+  });
+
+  it('rejects publish with DEFINITION_NOT_FOUND when no head exists even if a version row exists', async () => {
+    const ctx = fixtureContext([
+      {
+        _id: 'applicationDefinitionVersions:orphan',
+        _creationTime: 1,
+        applicationId: APP_1,
+        organizationId: ORG_1,
+        version: 1,
+        definition: leave(),
+        sourceRevision: 1,
+        publishedAt: 1,
+        publishedByMembershipId: 'memberships:d',
+      },
+    ]);
+    await expectRejectedWithoutWrites(ctx, () => publishAs(ctx, 'user-d', 0), 'DEFINITION_NOT_FOUND');
   });
 });

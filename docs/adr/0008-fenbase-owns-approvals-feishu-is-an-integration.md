@@ -47,7 +47,6 @@ Older external updates must not overwrite a newer terminal result.
 The standalone M1 leave reference remains a technical foundation, not company-demo acceptance.
 Its current tickets do not establish Feishu integration or full company-process coverage.
 The company demo additionally requires one accepted business process and a verified Feishu approval journey.
-Its process selection and acceptance proposal live in [the demo plan](../migration/company-oa-demo.md).
 
 No multi-stage workflow engine, provider SDK, database schema or exact API endpoint is selected by this ADR.
 Only the chosen process should determine the next workflow capabilities.

@@ -24,7 +24,6 @@
     "packages/**/locale/**",
     "storage",
     "./lerna.json",
-    "locales/**",
-    ".claude/skills/**"
+    "locales/**"
   ]
 }
