@@ -322,6 +322,16 @@ describe('creating a request', () => {
       .reduce((total, read) => total + read.rows, 0);
     expect(requestRowsRead).toBe(0);
   });
+
+  it('allows reusing an operation id after the created request was deleted and keeps requestCounts consistent', async () => {
+    const ctx = fixtureContext();
+    const first = await createAs(ctx, 'user-a', leave, { operationId: 'reusable-01' });
+    await removeAs(ctx, 'user-a', first.requestId, 1);
+    const recreated = await createAs(ctx, 'user-a', { ...leave, days: 2 }, { operationId: 'reusable-01' });
+    expect(recreated.created).toBe(true);
+    expect(recreated.requestId).not.toBe(first.requestId);
+    expect(ctx.rows('requestCounts')).toEqual([expect.objectContaining({ applicationId: APP_1, count: 1 })]);
+  });
 });
 
 describe('editing and deleting a draft', () => {

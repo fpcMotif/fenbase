@@ -5,17 +5,9 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { i18n as I18n } from 'i18next';
 import { ConvexError } from 'convex/values';
 import { DEFINITION_ERROR_CODES } from '../../../convex/definitionModel';
+import { MEMBERSHIP_ERROR_CODES } from '../../../convex/membershipValidators';
 import { REQUEST_ERROR_CODES } from '../../../convex/requestValues';
 import { actionErrorData, actionErrorKeys, requestIssueMessage } from '../actionErrors';
-
-const MEMBERSHIP_ERROR_CODES = [
-  'APPLICATION_ACCESS_DENIED',
-  'PERMISSION_DENIED',
-  'SELF_ADMINISTRATION_DENIED',
-  'MEMBERSHIP_NOT_FOUND',
-  'MEMBERSHIP_INACTIVE',
-  'MEMBERSHIP_LIST_LIMIT_EXCEEDED',
-];
 
 let i18n: I18n;
 
@@ -64,15 +56,12 @@ describe('definition builder text', () => {
     }
   });
 
-  it.each(['builder', 'nav', 'requests', 'requestErrors', 'reviews'])(
-    'defines the same %s keys in both languages',
-    (section) => {
-      const english = leafKeys(i18n.getResourceBundle('en-US', 'translation')[section], section).sort();
-      const chinese = leafKeys(i18n.getResourceBundle('zh-CN', 'translation')[section], section).sort();
-      expect(english.length).toBeGreaterThan(0);
-      expect(chinese).toEqual(english);
-    },
-  );
+  it('defines the same keys in both languages', () => {
+    const english = leafKeys(i18n.getResourceBundle('en-US', 'translation'), '').sort();
+    const chinese = leafKeys(i18n.getResourceBundle('zh-CN', 'translation'), '').sort();
+    expect(english.length).toBeGreaterThan(0);
+    expect(chinese).toEqual(english);
+  });
 
   it('formats version numbers, field options and the system requester column through translations', () => {
     for (const language of ['en-US', 'zh-CN']) {
@@ -90,6 +79,15 @@ describe('definition builder text', () => {
       }
     }
     expect(i18n.getFixedT('en-US')('builder.versionLabel', { version: 3 })).toBe('v3');
+  });
+
+  it('translates every code registered in actionErrorKeys in both languages', () => {
+    for (const [code, key] of actionErrorKeys.entries()) {
+      for (const language of ['en-US', 'zh-CN']) {
+        expect(i18n.exists(key, { lng: language, fallbackLng: false }), `${language} ${code} -> ${key}`).toBe(true);
+      }
+      expect(i18n.getFixedT('zh-CN')(key), code).not.toBe(i18n.getFixedT('en-US')(key));
+    }
   });
 });
 

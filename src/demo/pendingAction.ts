@@ -1,7 +1,7 @@
 import type { ThemeConfig } from 'antd';
 
-// Wrap pending buttons in this theme: with antd motion on, a very fast rejection can leave a Button's loading icon
-// stuck (definition-15.md, "Stuck loading icon").
+// Wrap pending buttons in this theme: with antd motion on, a fast rejection can freeze a Button's loading icon
+// (enforced by fenbase/loading-button-without-motion).
 export const withoutMotion: ThemeConfig = { token: { motion: false } };
 
 export async function runPendingAction<T>(

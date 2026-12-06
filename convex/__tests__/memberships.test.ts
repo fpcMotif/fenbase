@@ -478,6 +478,27 @@ describe('assignGrant and revokeGrant', () => {
   });
 });
 
+function argKeys(registered: unknown): string[] {
+  const exportArgs = Reflect.get(registered as object, 'exportArgs');
+  const parsed = JSON.parse((exportArgs as () => string)()) as { type: string; value: Record<string, unknown> };
+  expect(parsed.type).toBe('object');
+  return Object.keys(parsed.value).sort();
+}
+
+describe('membership argument contract', () => {
+  it('accepts only documented arguments and omits manageMembers from assignGrant/revokeGrant', () => {
+    expect(argKeys(listMine)).toEqual([]);
+    expect(argKeys(listMembers)).toEqual(['applicationId']);
+    expect(argKeys(setMemberStatus)).toEqual(['applicationId', 'membershipId', 'status']);
+    expect(argKeys(assignGrant)).toEqual(['applicationId', 'capability', 'membershipId']);
+    expect(argKeys(revokeGrant)).toEqual(['applicationId', 'capability', 'membershipId']);
+    expect(argKeys(getMyAccess)).toEqual(['applicationId']);
+
+    const exportArgs = Reflect.get(assignGrant as object, 'exportArgs') as () => string;
+    expect(exportArgs()).not.toContain('manageMembers');
+  });
+});
+
 describe('membership fixtures', () => {
   const seedA = {
     organizationKey: 'fixture-org-1',

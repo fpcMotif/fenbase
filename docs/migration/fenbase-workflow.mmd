@@ -1,0 +1,38 @@
+%% Generated from convex/workflowStateMachine.ts — DO NOT EDIT MANUALLY
+stateDiagram-v2
+  direction TB
+  state "MembershipLifecycle_ADR0005" as membership {
+    active_ungranted --> active_granted : MEM-01 assign_grant
+    active_granted --> active_granted : MEM-02 assign_grant
+    active_granted --> active_ungranted : MEM-03 revoke_last_grant
+    active_ungranted --> revoked : MEM-04 revoke_member
+    active_granted --> revoked : MEM-05 revoke_member
+    revoked --> active_ungranted : MEM-06 activate_member
+    revoked --> active_granted : MEM-07 activate_member
+  }
+  state "DefinitionVersionLifecycle_ADR0006" as definition {
+    uninitialized --> draft_only : DEF-01 save_initial_draft
+    draft_only --> draft_only : DEF-02 save_draft_before_publish
+    draft_only --> published_clean : DEF-03 publish_initial_version
+    published_clean --> published_with_draft_changes : DEF-04 save_draft_after_publish
+    published_with_draft_changes --> published_with_draft_changes : DEF-05 save_draft_after_publish
+    published_with_draft_changes --> published_clean : DEF-06 publish_next_version
+  }
+  state "RequestApprovalLifecycle_ADR0007_0008" as request {
+    draft --> draft : REQ-01 update_draft
+    draft --> deleted : REQ-02 remove_draft
+    draft --> pending : REQ-03 submit_request
+    pending --> approved : REQ-04 approve_request
+    pending --> rejected : REQ-05 reject_request
+    pending --> withdrawn : REQ-06 withdraw_request
+  }
+  state "FeishuSyncProjection_ADR0008" as feishuSync {
+    unsynchronized --> sync_pending : FSH-01 enqueue_submission_sync
+    sync_pending --> projection_active : FSH-02 confirm_projection_active
+    sync_pending --> sync_failed : FSH-03 mark_sync_failed
+    projection_active --> sync_failed : FSH-04 mark_sync_failed
+    projection_active --> sync_pending : FSH-05 enqueue_decision_sync
+    sync_failed --> projection_active : FSH-06 reconcile_projection
+    sync_failed --> reconciled_terminal : FSH-07 reconcile_projection
+    sync_pending --> reconciled_terminal : FSH-08 reconcile_projection
+  }

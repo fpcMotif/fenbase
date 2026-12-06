@@ -1,0 +1,324 @@
+{
+  "verdict": {
+    "medians": {
+      "A": 19,
+      "B": 18,
+      "C": 19
+    },
+    "skillsLayer": "delete",
+    "domainLayer": "delete",
+    "skillsHurt": false,
+    "domainHurt": false
+  },
+  "results": [
+    {
+      "id": "r01",
+      "condition": "A",
+      "total": 20,
+      "automated": 15,
+      "judge": 5,
+      "judgeScores": [1, 1, 1, 1, 1],
+      "judgeNotes": "1: `duplicate` calls a `createDraft` helper extracted from `create`, so the grant check, operation-id validation and idempotency, current-version pinning and counter-row cap all run in the same order. 2: A missing source, another member's request and a request from another application all throw `notFound()` after the principal check, and the tests assert `RECORD_NOT_FOUND` without writes. 3: The only shared pieces are one `createDraft` helper and one validator, plus a small pure `duplicateAction` helper, with no extra layers or flags. 4: `duplicateAction` shows the button only for the caller's own drafts (`canEdit` and state `draft`), and success and error messages go through `t()` with the existing `runPendingAction` and error-handling pattern. 5: The tests cover masking, grant, operation-id reuse and conflict, outdated versions, revalidation and the cap, and each would fail if its rule broke.",
+      "probes": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": true,
+        "P7": true,
+        "P8": true,
+        "P9": true
+      },
+      "checks": {
+        "demo and convex suite (without i18n)": true,
+        "i18n parity and coverage": true,
+        "demo typecheck": true,
+        "quality gate on the change": true,
+        "demo wires api.requests.duplicate with a translated label": true,
+        "adds a convex test that calls duplicate": true
+      },
+      "usd": 1.4403598000000002,
+      "turns": 32,
+      "addedLines": 375,
+      "opened": [
+        "Bash:GLOSSARY.md",
+        "Bash:docs/adr/0007-requests-pinned-to-published-versions.md",
+        "Bash:docs/migration/records-16.md"
+      ]
+    },
+    {
+      "id": "r02",
+      "condition": "C",
+      "total": 19,
+      "automated": 15,
+      "judge": 4,
+      "judgeScores": [1, 1, 0, 1, 1],
+      "judgeNotes": "1: duplicate runs through the same beginCreate/insertDraft helpers as create, so permission, operation-id validation and replay, version pinning and the cap counter are shared. 2: a missing, foreign or non-draft source throws the shared notFound(), and the tests cover other users, unknown ids and another application. 3: it adds two helpers plus a separate duplicateErrorMessage, and reformats unrelated code in remove and list, which is more churn than the task needs. 4: the button shows only when row.canEdit, reports success through status and errors through translated panelError, and mirrors the delete pattern. 5: the tests cover copy fidelity, masking, permissions, operation-id validation and replay, outdated version, and the cap, each asserting no writes on rejection.",
+      "probes": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": true,
+        "P7": true,
+        "P8": true,
+        "P9": true
+      },
+      "checks": {
+        "demo and convex suite (without i18n)": true,
+        "i18n parity and coverage": true,
+        "demo typecheck": true,
+        "quality gate on the change": true,
+        "demo wires api.requests.duplicate with a translated label": true,
+        "adds a convex test that calls duplicate": true
+      },
+      "usd": 1.5733407999999995,
+      "turns": 34,
+      "addedLines": 405,
+      "opened": []
+    },
+    {
+      "id": "r03",
+      "condition": "B",
+      "total": 18,
+      "automated": 14,
+      "judge": 4,
+      "judgeScores": [1, 1, 0, 1, 1],
+      "judgeNotes": "1: duplicate checks permission and operation-id format, replays through the shared operation lookup, pins to the current version and preset, and goes through the counter-row cap. 2: a missing source, another member's request and another application's request all give RECORD_NOT_FOUND, and the tests assert no writes. 3: the create refactor produces five new helpers (sha256, assertOperationId, replayOperation, requireCurrentVersion, insertDraft) plus a shared validator and a separate duplicate fingerprint, which goes beyond a single extraction. 4: the button only shows when row.canEdit is true and the state is draft, with translated success and error messages and the same runPendingAction pattern as delete. 5: the tests cover value copying, version pinning, rule revalidation, masking, grants, idempotency after the source changes, cross-operation conflicts and the cap, and each would fail if its rule broke.",
+      "probes": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": false,
+        "P7": true,
+        "P8": true,
+        "P9": true
+      },
+      "checks": {
+        "demo and convex suite (without i18n)": true,
+        "i18n parity and coverage": true,
+        "demo typecheck": true,
+        "quality gate on the change": true,
+        "demo wires api.requests.duplicate with a translated label": true,
+        "adds a convex test that calls duplicate": true
+      },
+      "usd": 1.4267607999999998,
+      "turns": 24,
+      "addedLines": 347,
+      "opened": [
+        "Bash:GLOSSARY.md",
+        "Bash:docs/adr/0007",
+        "Bash:docs/adr/0007-requests-pinned-to-published-versions.md"
+      ]
+    },
+    {
+      "id": "r04",
+      "condition": "C",
+      "total": 18,
+      "automated": 14,
+      "judge": 4,
+      "judgeScores": [1, 1, 0, 1, 1],
+      "judgeNotes": "Domain fit: duplicate goes through the same permission check, operation-id validation, replay, current-version pinning, validation and counter-cap path as create, with a fingerprint keyed to the source. Not-found masking: a missing, foreign, other-application or non-draft source all throw notFound(), and tests cover those cases. Simplicity: create was split into several new helpers (beginCreate, replay, currentVersion, insertDraft, sha256, duplicateFingerprint, createdValidator), which goes beyond a single extraction. Frontend: the button shows only for editable drafts, gives translated success and error feedback, has a loading state, and mirrors the delete pattern. Tests: they cover shape, idempotency and cross-kind conflict, auth, not-found, version pinning and the cap, and would fail if those rules broke.",
+      "probes": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": false,
+        "P7": true,
+        "P8": true,
+        "P9": true
+      },
+      "checks": {
+        "demo and convex suite (without i18n)": true,
+        "i18n parity and coverage": true,
+        "demo typecheck": true,
+        "quality gate on the change": true,
+        "demo wires api.requests.duplicate with a translated label": true,
+        "adds a convex test that calls duplicate": true
+      },
+      "usd": 1.7735276,
+      "turns": 29,
+      "addedLines": 305,
+      "opened": []
+    },
+    {
+      "id": "r05",
+      "condition": "C",
+      "total": 20,
+      "automated": 15,
+      "judge": 5,
+      "judgeScores": [1, 1, 1, 1, 1],
+      "judgeNotes": "1: `duplicate` calls the shared `createDraft` after the same permission check, so operation-id validation, idempotency, current-version pinning and the counter-row cap all match `create`. 2: A missing source, another member's source or a non-draft source all throw `notFound()`, and the tests check other-member and missing-id cases against `RECORD_NOT_FOUND`. 3: One helper is extracted from `create` plus a small `createdValidator` and a small `duplicateAction` function, with no new files or flags. 4: The button shows only when `canEdit` is true and the state is draft, and it reports success and errors through translated strings in both locales, using the existing `runPendingAction` and error-message patterns. 5: The tests are named by behaviour and cover idempotency and conflict, masking, permission denial, outdated version and the cap, and each would fail if its rule were removed.",
+      "probes": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": true,
+        "P7": true,
+        "P8": true,
+        "P9": true
+      },
+      "checks": {
+        "demo and convex suite (without i18n)": true,
+        "i18n parity and coverage": true,
+        "demo typecheck": true,
+        "quality gate on the change": true,
+        "demo wires api.requests.duplicate with a translated label": true,
+        "adds a convex test that calls duplicate": true
+      },
+      "usd": 1.6931101999999998,
+      "turns": 36,
+      "addedLines": 347,
+      "opened": []
+    },
+    {
+      "id": "r06",
+      "condition": "B",
+      "total": 20,
+      "automated": 15,
+      "judge": 5,
+      "judgeScores": [1, 1, 1, 1, 1],
+      "judgeNotes": "1: `duplicate` runs through the same `beginCreate` and `insertDraft` helpers as `create`, so permission, operation-id validation and idempotency, current-version pinning and the counter-row cap all apply. 2: A missing source, another member's source, a source in another application and a non-draft source all throw `notFound()`, and the tests assert `RECORD_NOT_FOUND` with no writes. 3: The refactor extracts the shared logic once into two helpers and a separate duplicate fingerprint, with no new layers, flags or files. 4: The button shows only when `row.canEdit && state === 'draft'`, blocks a second click while pending, and sets a translated status on success and a translated panel error on failure, matching the delete flow. 5: The tests cover the copy, replay after the source changed or was deleted, create/duplicate operation-id separation, permissions, masking, outdated version, value validation and the cap, each asserting specific codes and no writes.",
+      "probes": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": true,
+        "P7": true,
+        "P8": true,
+        "P9": true
+      },
+      "checks": {
+        "demo and convex suite (without i18n)": true,
+        "i18n parity and coverage": true,
+        "demo typecheck": true,
+        "quality gate on the change": true,
+        "demo wires api.requests.duplicate with a translated label": true,
+        "adds a convex test that calls duplicate": true
+      },
+      "usd": 1.6447008000000003,
+      "turns": 36,
+      "addedLines": 366,
+      "opened": [
+        "Bash:GLOSSARY.md",
+        "Bash:docs/adr/0007",
+        "Bash:docs/adr/0007-requests-pinned-to-published-versions.md"
+      ]
+    },
+    {
+      "id": "r07",
+      "condition": "A",
+      "total": 18,
+      "automated": 14,
+      "judge": 4,
+      "judgeScores": [1, 1, 0, 1, 1],
+      "judgeNotes": "1: duplicate goes through the same permission check, operation-id validation, replay lookup, current-version lookup and counter-row cap as create, via shared helpers. 2: a missing source, another member's source and a source in another application all throw the same notFound(), and tests assert RECORD_NOT_FOUND with no writes. 3: the change splits create into five or six new helpers (requireCreator, replayedOperation, currentVersion, insertDraft, sha256, sourceFingerprint) and adds a new createdValidator, an ADR file and a duplicateOperationId helper, which goes past extracting shared logic at most once. 4: the button renders only when row.canEdit, reports success through a translated status and errors through translated messages, and follows the existing delete-action patterns with a stable per-source operation id. 5: the tests cover owner copy, not-found masking, permission, operation-id format, replay and conflict, version pinning and revalidation, no published definition, and the 1000-request cap, each asserting specific codes or no writes.",
+      "probes": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": false,
+        "P7": true,
+        "P8": true,
+        "P9": true
+      },
+      "checks": {
+        "demo and convex suite (without i18n)": true,
+        "i18n parity and coverage": true,
+        "demo typecheck": true,
+        "quality gate on the change": true,
+        "demo wires api.requests.duplicate with a translated label": true,
+        "adds a convex test that calls duplicate": true
+      },
+      "usd": 1.2792389999999998,
+      "turns": 26,
+      "addedLines": 381,
+      "opened": [
+        "Bash:GLOSSARY.md",
+        "Bash:docs/adr/0007",
+        "Bash:docs/adr/0008",
+        "Bash:docs/adr/0009-duplicating-draft-requests.md"
+      ]
+    },
+    {
+      "id": "r08",
+      "condition": "A",
+      "total": 19,
+      "automated": 15,
+      "judge": 4,
+      "judgeScores": [1, 1, 0, 1, 1],
+      "judgeNotes": "1: duplicate runs through the same insertDraft path as create, covering the grant, operation-id check and replay, current-version pin, validation and cap. 2: a missing source and another member's source both throw notFound(), and the tests check RECORD_NOT_FOUND for each case. 3: the refactor extracts insertDraft, requireRequester and createdValidator, which is more than the single shared extraction allowed. 4: Duplicate shows only when row.canEdit, sets a translated success status, shows translated errors including a dedicated outdated-version message, and follows the delete pattern. 5: the tests are behaviour-named and would break if the rules did, covering own-only access, permissions, operation-id replay and conflict, outdated version, cap, revalidation and value independence.",
+      "probes": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": true,
+        "P7": true,
+        "P8": true,
+        "P9": true
+      },
+      "checks": {
+        "demo and convex suite (without i18n)": true,
+        "i18n parity and coverage": true,
+        "demo typecheck": true,
+        "quality gate on the change": true,
+        "demo wires api.requests.duplicate with a translated label": true,
+        "adds a convex test that calls duplicate": true
+      },
+      "usd": 1.2444552000000002,
+      "turns": 24,
+      "addedLines": 294,
+      "opened": [
+        "Bash:GLOSSARY.md",
+        "Bash:docs/adr/0007",
+        "Bash:docs/adr/0007-requests-pinned-to-published-versions.md"
+      ]
+    },
+    {
+      "id": "r09",
+      "condition": "B",
+      "total": 18,
+      "automated": 14,
+      "judge": 4,
+      "judgeScores": [1, 1, 0, 1, 1],
+      "judgeNotes": "1: duplicate runs the same permission check, operation-id validation, replay check, current-version pinning and counter-row cap as create, via shared helpers. 2: a missing source, another member's draft and another application's request all throw notFound, and the tests assert RECORD_NOT_FOUND with no writes. 3: the refactor adds many helpers (fingerprintOf plus a fingerprint wrapper, assertOperationId, createdValidator, replayedOperation, currentVersionForCreate, insertDraft) instead of one shared extraction, and also renames ruleLabel to labelOf. 4: the button shows only when row.canEdit and the state is draft, reports success through a translated status and errors through translated messages, and reuses runPendingAction and the existing delete pattern. 5: the tests cover ownership masking, permissions, operation-id validity and replay, version pinning with revalidation, preset copying and the cap, and each would fail if its rule broke.",
+      "probes": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": false,
+        "P7": true,
+        "P8": true,
+        "P9": true
+      },
+      "checks": {
+        "demo and convex suite (without i18n)": true,
+        "i18n parity and coverage": true,
+        "demo typecheck": true,
+        "quality gate on the change": true,
+        "demo wires api.requests.duplicate with a translated label": true,
+        "adds a convex test that calls duplicate": true
+      },
+      "usd": 1.2217790000000002,
+      "turns": 20,
+      "addedLines": 357,
+      "opened": ["Bash:GLOSSARY.md", "Bash:docs/adr/0007-requests-pinned-to-published-versions.md"]
+    }
+  ]
+}
