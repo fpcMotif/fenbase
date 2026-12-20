@@ -229,9 +229,9 @@ export const inbox = query({
       )
       .order('desc')
       .take(MAX_INBOX_ITEMS + 1);
+    const rows = await Promise.all(tasks.slice(0, MAX_INBOX_ITEMS).map((task) => ctx.db.get(task.requestId)));
     const items = [];
-    for (const task of tasks.slice(0, MAX_INBOX_ITEMS)) {
-      const row = await ctx.db.get(task.requestId);
+    for (const row of rows) {
       if (row && canRead(principal, row)) items.push(toView(principal, row));
     }
     return { items, truncated: tasks.length > MAX_INBOX_ITEMS };

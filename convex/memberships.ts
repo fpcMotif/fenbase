@@ -43,21 +43,22 @@ export const listMine = query({
       .take(MAX_LISTED_MEMBERSHIPS + 1);
     assertWithinListLimit(memberships);
 
-    const items = [];
-    for (const membership of memberships) {
-      const application = await ctx.db.get(membership.applicationId);
-      if (!application || application.organizationId !== membership.organizationId) continue;
-      const organization = await ctx.db.get(application.organizationId);
-      if (!organization) continue;
-      items.push({
-        membershipId: membership._id,
-        applicationId: membership.applicationId,
-        applicationName: application.name,
-        organizationName: organization.name,
-        grants: membership.grants,
-      });
-    }
-    return items;
+    const resolved = await Promise.all(
+      memberships.map(async (membership) => {
+        const application = await ctx.db.get(membership.applicationId);
+        if (!application || application.organizationId !== membership.organizationId) return null;
+        const organization = await ctx.db.get(application.organizationId);
+        if (!organization) return null;
+        return {
+          membershipId: membership._id,
+          applicationId: membership.applicationId,
+          applicationName: application.name,
+          organizationName: organization.name,
+          grants: membership.grants,
+        };
+      }),
+    );
+    return resolved.filter((item) => item !== null);
   },
 });
 
