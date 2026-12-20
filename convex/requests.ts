@@ -338,8 +338,8 @@ export const list = query({
     validateRecordQuery(fields, query);
 
     const limit = MAX_REQUESTS_PER_APPLICATION + 1;
-    const ranges = [
-      await ctx.db
+    const reads = [
+      ctx.db
         .query('requests')
         .withIndex('by_application_requester', (q) =>
           q.eq('applicationId', principal.applicationId).eq('requesterMembershipId', principal.membershipId),
@@ -347,17 +347,18 @@ export const list = query({
         .take(limit),
     ];
     if (canReadAllRecords(principal)) {
-      ranges.push(
-        await ctx.db
+      reads.push(
+        ctx.db
           .query('requests')
           .withIndex('by_application_state', (q) => q.eq('applicationId', principal.applicationId).lt('state', 'draft'))
           .take(limit),
-        await ctx.db
+        ctx.db
           .query('requests')
           .withIndex('by_application_state', (q) => q.eq('applicationId', principal.applicationId).gt('state', 'draft'))
           .take(limit),
       );
     }
+    const ranges = await Promise.all(reads);
 
     const readableById = new Map<Id<'requests'>, Doc<'requests'>>();
     for (const row of ranges.flat()) {
