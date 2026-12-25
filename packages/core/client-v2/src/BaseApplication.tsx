@@ -187,11 +187,8 @@ export abstract class BaseApplication<
       return;
     }
 
-    if (language) {
-      document.documentElement.lang = language;
-    } else {
-      document.documentElement.removeAttribute('lang');
-    }
+    const normalizedLanguage = language?.trim();
+    document.documentElement.lang = normalizedLanguage || 'en';
   }
 
   constructor(protected options: TOptions = {} as TOptions) {

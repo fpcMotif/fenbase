@@ -171,6 +171,22 @@ describe('app', () => {
       expect(document.documentElement.lang).toBe('ja-JP');
     });
 
+    it('should fall back to en when setDocumentLanguage receives null or empty language', () => {
+      const app = new Application({ router });
+
+      app.setDocumentLanguage('zh-CN');
+      expect(document.documentElement.lang).toBe('zh-CN');
+
+      app.setDocumentLanguage(null);
+      expect(document.documentElement.lang).toBe('en');
+
+      app.setDocumentLanguage('');
+      expect(document.documentElement.lang).toBe('en');
+
+      app.setDocumentLanguage(undefined);
+      expect(document.documentElement.lang).toBe('en');
+    });
+
     it('should clear cached accessible routes when the auth token is cleared', () => {
       const app = new Application({ router });
       const routeRepository = app.flowEngine.context.routeRepository;

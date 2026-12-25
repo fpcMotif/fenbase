@@ -7,47 +7,51 @@
  * For more information, please refer to: https://www.nocobase.com/agreement.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
-const useViewportMeta = () => {
-  const contentRef = useRef<string>('initial-scale=0.1');
-  const metaRef = useRef<HTMLMetaElement>();
+export interface UseViewportOptions {
+  enabled?: boolean;
+  viewportFit?: 'auto' | 'contain' | 'cover';
+}
+
+export const DEFAULT_VIEWPORT_CONTENT = 'width=device-width, initial-scale=1.0';
+
+export function getViewportContent(options?: Pick<UseViewportOptions, 'viewportFit'>): string {
+  if (options?.viewportFit) {
+    return `${DEFAULT_VIEWPORT_CONTENT}, viewport-fit=${options.viewportFit}`;
+  }
+  return DEFAULT_VIEWPORT_CONTENT;
+}
+
+export function useViewport(options: UseViewportOptions = {}) {
+  const { enabled = true, viewportFit } = options;
 
   useEffect(() => {
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
-    if (meta) {
-      contentRef.current = meta.content;
-    } else {
-      meta = document.createElement('meta');
-      meta.name = 'viewport';
-    }
-    if (meta) {
-      meta.content = 'width=device-width, initial-scale=1, user-scalable=0';
-      metaRef.current = meta;
-    }
-  }, []);
-
-  const restore = () => {
-    if (metaRef.current) {
-      metaRef.current.content = contentRef.current;
-    }
-  };
-
-  return {
-    metaRef,
-    restore,
-  };
-};
-
-export function useViewport() {
-  const { metaRef, restore } = useViewportMeta();
-  useEffect(() => {
-    if (!metaRef.current) {
+    if (!enabled || typeof document === 'undefined' || !document.head) {
       return;
     }
-    document.head.insertBefore(metaRef.current, document.head.firstChild);
+
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    const created = !meta;
+    const previousContent = meta?.content ?? '';
+
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'viewport';
+      document.head.insertBefore(meta, document.head.firstChild);
+    }
+
+    meta.content = getViewportContent({ viewportFit });
+
     return () => {
-      restore();
+      if (!meta) {
+        return;
+      }
+      if (created) {
+        meta.remove();
+      } else {
+        meta.content = previousContent;
+      }
     };
-  }, []);
+  }, [enabled, viewportFit]);
 }

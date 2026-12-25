@@ -70,7 +70,7 @@
     "lint": "oxlint",
     "lint:typeaware": "bun scripts/quality-gate.ts --audit",
     "quality:check": "bun scripts/quality-gate.ts",
-    "quality:test": "bun test scripts/__tests__/quality-gate.test.ts scripts/__tests__/agent-rules.test.ts",
+    "quality:test": "bun test scripts/__tests__/quality-gate.test.ts scripts/__tests__/agent-rules.test.ts scripts/__tests__/viewport-html-lang-guard.test.ts",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check .",
     "check": "oxlint && oxfmt --check .",
