@@ -1,5 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { i18n as I18n } from 'i18next';
@@ -36,7 +37,53 @@ describe('membership error messages', () => {
 
 function leafKeys(value: unknown, prefix: string): string[] {
   if (typeof value !== 'object' || value === null) return [prefix];
-  return Object.entries(value).flatMap(([key, entry]) => leafKeys(entry, `${prefix}.${key}`));
+  return Object.entries(value).flatMap(([key, entry]) => leafKeys(entry, prefix ? `${prefix}.${key}` : key));
+}
+
+function collectDemoSourceFiles(dir: string, rootDir: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === '__tests__') continue;
+      files.push(...collectDemoSourceFiles(fullPath, rootDir));
+    } else if (/\.tsx?$/.test(entry.name) && resolve(fullPath) !== resolve(rootDir, 'i18n.ts')) {
+      files.push(fullPath);
+    }
+  }
+  return files.sort();
+}
+
+function readDemoSources(demoDir: string): string {
+  return collectDemoSourceFiles(demoDir, demoDir)
+    .map((file) => readFileSync(file, 'utf8'))
+    .join('\n');
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function findUnusedTranslationKeys(bundle: Record<string, unknown>, source: string): string[] {
+  const templatePatterns = [...source.matchAll(/`([A-Za-z0-9_.-]+)\$\{[^}]+\}([A-Za-z0-9_.-]*)`/g)].map(
+    ([, prefix, suffix]) => ({
+      prefix,
+      regex: new RegExp(`^${escapeRegExp(prefix)}[^.]+${escapeRegExp(suffix)}$`),
+    }),
+  );
+
+  const isUsed = (key: string) => {
+    if (source.includes(key)) return true;
+    const leaf = key.slice(key.lastIndexOf('.') + 1);
+    return templatePatterns.some(({ prefix, regex }) => {
+      if (!regex.test(key)) return false;
+      return prefix !== 'reviews.' || source.includes(`'${leaf}'`);
+    });
+  };
+
+  return Object.entries(bundle)
+    .flatMap(([namespace, section]) => leafKeys(section, namespace))
+    .filter((key) => !isUsed(key));
 }
 
 describe('definition builder text', () => {
@@ -125,23 +172,35 @@ describe('request text', () => {
     expect(i18n.getFixedT('zh-CN')('requests.filterTo', { field: '结束日期' })).toBe('结束日期不晚于');
   });
 
-  it('defines only review text that the demo shows', () => {
+  it('defines only translation text used across all demo namespaces', () => {
     const demoDir = join(dirname(fileURLToPath(import.meta.url)), '..');
-    const source = readdirSync(demoDir)
-      .filter((name) => /\.tsx?$/.test(name) && name !== 'i18n.ts')
-      .map((name) => readFileSync(join(demoDir, name), 'utf8'))
-      .join('\n');
-    const used = (key: string) => {
-      if (source.includes(key)) return true;
-      const parent = key.slice(0, key.lastIndexOf('.'));
-      const leaf = key.slice(key.lastIndexOf('.') + 1);
-      if (!source.includes(`\`${parent}.\${`)) return false;
-      return parent !== 'reviews' || source.includes(`'${leaf}'`);
-    };
-    const unused = leafKeys(i18n.getResourceBundle('en-US', 'translation').reviews, 'reviews').filter(
-      (key) => !used(key),
-    );
+    const source = readDemoSources(demoDir);
+    const bundle = i18n.getResourceBundle('en-US', 'translation') as Record<string, unknown>;
+    expect(Object.keys(bundle)).toHaveLength(14);
+    const unused = findUnusedTranslationKeys(bundle, source);
     expect(unused).toEqual([]);
+  });
+
+  it('detects translation keys referenced from nested demo subdirectories', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'demo-i18n-'));
+    try {
+      mkdirSync(join(tempDir, 'components', 'nested'), { recursive: true });
+      mkdirSync(join(tempDir, '__tests__'), { recursive: true });
+      writeFileSync(join(tempDir, 'i18n.ts'), "export const ignored = 'app.unused';\n");
+      writeFileSync(join(tempDir, '__tests__', 'ignored.test.ts'), "const testOnly = 'app.unused';\n");
+      writeFileSync(
+        join(tempDir, 'components', 'nested', 'Card.tsx'),
+        "export const label = t('app.title') + t(`builder.policies.${preset}.title`);\n",
+      );
+      const source = readDemoSources(tempDir);
+      const bundle = {
+        app: { title: 'Title', unused: 'Unused' },
+        builder: { policies: { default: { title: 'Default' } } },
+      };
+      expect(findUnusedTranslationKeys(bundle, source)).toEqual(['app.unused']);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 
   it('reads bounds and revisions from a server error', () => {

@@ -1,6 +1,6 @@
 {
-  "Access Key ID": "Access Key ID",
-  "Access Key Secret": "Access Key Secret",
+  "Access Key ID": "访问密钥 ID",
+  "Access Key Secret": "访问密钥 Secret",
   "Aliyun SMS": "阿里云短信服务",
   "Bind": "绑定",
   "Bound successfully": "绑定成功",

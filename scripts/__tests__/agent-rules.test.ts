@@ -4,7 +4,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pullRequestTextProblems } from '../check-pr-text';
-import { missingChineseKeys } from '../locale-parity';
+import {
+  DEFAULT_VERBATIM_ALLOWLIST,
+  localeParityReport,
+  missingChineseKeys,
+  type LocaleParityReport,
+} from '../locale-parity';
 
 const root = path.resolve(import.meta.dirname, '../..');
 
@@ -49,40 +54,171 @@ test('allows named async functions called directly', () => {
   expect(lintSource('export const onClick = () => { (() => 1)(); };\n')).toHaveLength(0);
 });
 
-test('locale parity reports en-US keys that zh-CN lacks', () => {
+type LocaleParityBaseline = Pick<
+  LocaleParityReport,
+  'missingChineseKeys' | 'extraChineseKeys' | 'orphanChineseFiles' | 'emptyChineseValues' | 'verbatimEnglishValues'
+>;
+
+function assertRecordRatchet(
+  actual: Record<string, string[]>,
+  baseline: Record<string, string[]>,
+  addedMessage: string,
+  fixedMessage: string,
+) {
+  for (const [file, keys] of Object.entries(actual)) {
+    const allowed = new Set(baseline[file] ?? []);
+    expect(
+      keys.filter((key) => !allowed.has(key)),
+      `${file}: ${addedMessage}`,
+    ).toEqual([]);
+  }
+  for (const [file, keys] of Object.entries(baseline)) {
+    const still = new Set(actual[file] ?? []);
+    expect(
+      keys.filter((key) => !still.has(key)),
+      `${file}: ${fixedMessage}`,
+    ).toEqual([]);
+  }
+}
+
+test('locale parity reports nested leaves, server locales, reverse drift, orphans, and value gaps', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-parity-'));
   try {
-    const locale = path.join(directory, 'packages/plugins/@nocobase/plugin-demo/src/locale');
-    fs.mkdirSync(locale, { recursive: true });
-    fs.writeFileSync(path.join(locale, 'en-US.json'), JSON.stringify({ Save: 'Save', Delete: 'Delete' }));
-    fs.writeFileSync(path.join(locale, 'zh-CN.json'), JSON.stringify({ Save: '保存' }));
+    const clientLocale = path.join(directory, 'packages/plugins/@nocobase/plugin-demo/src/locale');
+    const serverLocale = path.join(directory, 'packages/plugins/@nocobase/plugin-demo/src/server/locale');
+    const cliLocale = path.join(directory, 'packages/core/cli/src/locale');
+    const rootLocale = path.join(directory, 'locales');
+    const orphanLocale = path.join(directory, 'packages/plugins/@nocobase/plugin-orphan/src/server/locale');
+    const ignoredFixture = path.join(directory, 'packages/plugins/@nocobase/plugin-demo/fixtures/locale');
+    const ignoredDist = path.join(directory, 'packages/plugins/@nocobase/plugin-demo/dist/locale');
+
+    for (const dir of [clientLocale, serverLocale, cliLocale, rootLocale, orphanLocale, ignoredFixture, ignoredDist]) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+
+    fs.writeFileSync(
+      path.join(clientLocale, 'en-US.json'),
+      JSON.stringify({
+        Save: 'Save',
+        Delete: 'Delete',
+        EmptyKey: 'Empty value',
+        Untranslated: 'Cannot delete active item',
+        Technical: 'API Key',
+        UrlSample: 'https://www.example.com',
+        Translated: 'Hello {{name}}',
+      }),
+    );
+    fs.writeFileSync(
+      path.join(clientLocale, 'zh-CN.json'),
+      JSON.stringify({
+        Save: '保存',
+        EmptyKey: '   ',
+        Untranslated: 'Cannot delete active item',
+        Technical: 'API Key',
+        UrlSample: 'https://www.example.com',
+        Translated: '你好 {{name}}',
+        ExtraOnlyInZh: '仅中文键',
+      }),
+    );
+
+    fs.writeFileSync(path.join(serverLocale, 'en-US.json'), JSON.stringify({ 'Server error': 'Server error' }));
+    fs.writeFileSync(path.join(serverLocale, 'zh-CN.json'), JSON.stringify({}));
+
+    fs.writeFileSync(
+      path.join(cliLocale, 'en-US.json'),
+      JSON.stringify({ commands: { init: { title: 'Init app', nestedMissing: 'Missing leaf' } } }),
+    );
+    fs.writeFileSync(
+      path.join(cliLocale, 'zh-CN.json'),
+      JSON.stringify({ commands: { init: { title: '初始化应用', nestedExtra: '多余叶子' } } }),
+    );
+
+    fs.writeFileSync(
+      path.join(rootLocale, 'en-US.json'),
+      JSON.stringify({ '@nocobase/client': { 'Root nested': 'Root nested' } }),
+    );
+    fs.writeFileSync(path.join(rootLocale, 'zh-CN.json'), JSON.stringify({ '@nocobase/client': {} }));
+
+    fs.writeFileSync(path.join(orphanLocale, 'zh-CN.json'), JSON.stringify({ OnlyZh: '仅中文' }));
+    fs.writeFileSync(path.join(ignoredFixture, 'en-US.json'), JSON.stringify({ Ignored: 'Ignored' }));
+    fs.writeFileSync(path.join(ignoredDist, 'en-US.json'), JSON.stringify({ Built: 'Built' }));
+
     expect(missingChineseKeys(directory)).toEqual({
+      'locales/zh-CN.json': ['@nocobase/client.Root nested'],
+      'packages/core/cli/src/locale/zh-CN.json': ['commands.init.nestedMissing'],
       'packages/plugins/@nocobase/plugin-demo/src/locale/zh-CN.json': ['Delete'],
+      'packages/plugins/@nocobase/plugin-demo/src/server/locale/zh-CN.json': ['Server error'],
     });
+
+    const report = localeParityReport(directory);
+    expect(report.englishFileCount).toBe(4);
+    expect(report.chineseFileCount).toBe(5);
+    expect(report.extraChineseKeys).toEqual({
+      'packages/core/cli/src/locale/zh-CN.json': ['commands.init.nestedExtra'],
+      'packages/plugins/@nocobase/plugin-demo/src/locale/zh-CN.json': ['ExtraOnlyInZh'],
+    });
+    expect(report.orphanChineseFiles).toEqual([
+      'packages/plugins/@nocobase/plugin-orphan/src/server/locale/zh-CN.json',
+    ]);
+    expect(report.emptyChineseValues).toEqual({
+      'packages/plugins/@nocobase/plugin-demo/src/locale/zh-CN.json': ['EmptyKey'],
+    });
+    expect(report.verbatimEnglishValues).toEqual({
+      'packages/plugins/@nocobase/plugin-demo/src/locale/zh-CN.json': ['Untranslated'],
+    });
+
+    // Custom allowlist excludes configured terms from verbatim English checks
+    const customAllowlist = new Set([...DEFAULT_VERBATIM_ALLOWLIST, 'Cannot delete active item']);
+    expect(localeParityReport(directory, { verbatimAllowlist: customAllowlist }).verbatimEnglishValues).toEqual({});
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
 
-test('every en-US plugin locale key has a zh-CN entry, except the recorded baseline', () => {
-  const baseline: Record<string, string[]> = JSON.parse(
+test('workspace locale parity stays within the recorded ratchet baseline', () => {
+  const baseline: LocaleParityBaseline = JSON.parse(
     fs.readFileSync(path.join(root, 'scripts/locale-parity-baseline.json'), 'utf8'),
   );
-  const missing = missingChineseKeys(root);
-  for (const [file, keys] of Object.entries(missing)) {
-    const allowed = new Set(baseline[file] ?? []);
-    expect(
-      keys.filter((key) => !allowed.has(key)),
-      `${file}: add these keys to zh-CN.json`,
-    ).toEqual([]);
-  }
-  for (const [file, keys] of Object.entries(baseline)) {
-    const still = new Set(missing[file] ?? []);
-    expect(
-      keys.filter((key) => !still.has(key)),
-      `${file}: now translated, remove from scripts/locale-parity-baseline.json`,
-    ).toEqual([]);
-  }
+  const report = localeParityReport(root);
+
+  expect(report.englishFileCount).toBeGreaterThanOrEqual(133);
+  expect(report.chineseFileCount).toBeGreaterThanOrEqual(136);
+
+  assertRecordRatchet(
+    report.missingChineseKeys,
+    baseline.missingChineseKeys,
+    'add these keys to zh-CN.json',
+    'now translated, remove from scripts/locale-parity-baseline.json (missingChineseKeys)',
+  );
+  assertRecordRatchet(
+    report.extraChineseKeys,
+    baseline.extraChineseKeys,
+    'add these keys to en-US.json or remove stale keys from zh-CN.json',
+    'reverse drift resolved, remove from scripts/locale-parity-baseline.json (extraChineseKeys)',
+  );
+  assertRecordRatchet(
+    report.emptyChineseValues,
+    baseline.emptyChineseValues,
+    'translate empty zh-CN.json values',
+    'empty value fixed, remove from scripts/locale-parity-baseline.json (emptyChineseValues)',
+  );
+  assertRecordRatchet(
+    report.verbatimEnglishValues,
+    baseline.verbatimEnglishValues,
+    'translate verbatim English zh-CN.json values (or allowlist intentional technical terms)',
+    'verbatim English translated, remove from scripts/locale-parity-baseline.json (verbatimEnglishValues)',
+  );
+
+  const allowedOrphans = new Set(baseline.orphanChineseFiles);
+  expect(
+    report.orphanChineseFiles.filter((file) => !allowedOrphans.has(file)),
+    'add matching en-US.json for new orphan zh-CN.json files',
+  ).toEqual([]);
+  const currentOrphans = new Set(report.orphanChineseFiles);
+  expect(
+    baseline.orphanChineseFiles.filter((file) => !currentOrphans.has(file)),
+    'orphan zh-CN.json resolved, remove from scripts/locale-parity-baseline.json (orphanChineseFiles)',
+  ).toEqual([]);
 });
 
 test('tests live in __tests__ (or e2e folders) so the runners collect them', () => {

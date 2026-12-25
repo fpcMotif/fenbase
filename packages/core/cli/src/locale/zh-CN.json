@@ -504,7 +504,7 @@
       "cli": "CLI {{version}}",
       "app": "应用 {{version}}",
       "appUnavailable": "应用版本不可用",
-      "skills": "NocoBase AI skills {{version}}",
+      "skills": "NocoBase AI skills 版本 {{version}}",
       "skillsUnavailable": "NocoBase AI skills 不可用"
     },
     "versionLabel": {
