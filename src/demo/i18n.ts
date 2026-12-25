@@ -39,7 +39,6 @@ const resources = {
         language: '中文',
         yes: 'Yes',
         no: 'No',
-        noData: 'No data yet',
       },
       config: {
         title: 'Connect a Convex deployment',
@@ -299,7 +298,6 @@ const resources = {
         created: 'Draft created · revision {{revision}}',
         saved: 'Draft saved · revision {{revision}}',
         revision: 'Revision {{revision}}',
-        draftState: 'Draft',
         readOnly: 'You can view this request but not change it.',
         notFound: 'This request is no longer available.',
         conflictTitle: 'This request changed since you opened it',
@@ -418,7 +416,6 @@ const resources = {
         language: 'English',
         yes: '是',
         no: '否',
-        noData: '暂无数据',
       },
       config: {
         title: '连接 Convex 部署',
@@ -671,7 +668,6 @@ const resources = {
         created: '草稿已创建 · 修订 {{revision}}',
         saved: '草稿已保存 · 修订 {{revision}}',
         revision: '修订 {{revision}}',
-        draftState: '草稿',
         readOnly: '你可以查看此申请，但不能修改。',
         notFound: '此申请已不可用。',
         conflictTitle: '此申请在你打开后已被修改',

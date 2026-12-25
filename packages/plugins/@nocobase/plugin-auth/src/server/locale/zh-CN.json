@@ -1,4 +1,6 @@
 {
+  "The email is incorrect, please re-enter": "邮箱有误，请重新输入",
+  "Please fill in your email address": "请填写您的邮箱地址",
   "The username or email is incorrect, please re-enter": "用户名或邮箱有误，请重新输入",
   "The password is incorrect, please re-enter": "密码有误，请重新输入",
   "Not a valid cellphone number, please re-enter": "不是有效的手机号，请重新输入",

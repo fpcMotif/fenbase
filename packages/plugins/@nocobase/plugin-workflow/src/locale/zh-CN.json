@@ -162,7 +162,7 @@
   "No repeat": "不重复",
   "No variable": "无变量",
   "No workflow tasks available. Please contact the administrator.": "没有可用的工作流待办，请联系管理员。",
-  "Node in executed workflow cannot be modified": "Node in executed workflow cannot be modified",
+  "Node in executed workflow cannot be modified": "已执行的工作流中的节点不能修改",
   "Node result": "节点数据",
   "Node title": "节点标题",
   "Node type": "节点类型",

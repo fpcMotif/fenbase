@@ -1966,7 +1966,7 @@
     "Intent Router": "意图路由器",
     "Knowledge Base": "知识库",
     "Knowledge Base Prompt": "提示词（引用知识库）",
-    "Knowledge Base Prompt placeholder": "",
+    "Knowledge Base Prompt placeholder": "知识库提示词占位符",
     "KnowledgeBase": "知识库",
     "LLM service": "LLM 服务",
     "LLM services": "LLM 服务",
@@ -2845,7 +2845,7 @@
     "Add chart query": "添加图表查询",
     "Add provider": "Add",
     "Add query": "添加查询",
-    "Are you sure you want to delete it?": "Are you sure you want to delete it?",
+    "Are you sure you want to delete it?": "你确定要删除吗？",
     "Area": "面积图",
     "Bar": "条形图",
     "Basic charts": "基础图表",
@@ -3884,7 +3884,7 @@
   },
   "@nocobase/plugin-error-handler": {
     "Validation error": "{{field}} 字段规则验证失败",
-    "notNull Violation": "{{field}} cannot be null",
+    "notNull Violation": "{{field}} 字段不能为空",
     "notNull violation": "{{field}} 字段不能为空",
     "unique violation": "{{field}} 字段值已存在"
   },
@@ -4750,7 +4750,7 @@
     "The association field to snapshot": "快照目标关系字段",
     "View record": "查看数据",
     "When a record is created, association data is backed up in a snapshot": "创建记录时，关系数据会备份到快照里",
-    "When adding a new record, create a snapshot for its relational record and save in the current record. The snapshot is not updated when the record is subsequently updated.": "When adding a new record, create a snapshot for its relational record and save in the current record. The snapshot is not updated when the record is subsequently updated.",
+    "When adding a new record, create a snapshot for its relational record and save in the current record. The snapshot is not updated when the record is subsequently updated.": "在添加新记录时，为其关系记录创建快照并保存在当前记录中。后续更新记录时，快照不会更新。",
     "When adding a new record, create a snapshot for its relational record and save in the new record. The snapshot will not be updated when the relational record is updated.": "在添加数据时，为它的关系数据创建快照，并保存在当前的数据中。关系数据更新时，快照不会更新。"
   },
   "@nocobase/plugin-telemetry": {},
@@ -4843,8 +4843,8 @@
     "Users manager": "用户管理"
   },
   "@nocobase/plugin-verification": {
-    "Access Key ID": "Access Key ID",
-    "Access Key Secret": "Access Key Secret",
+    "Access Key ID": "访问密钥 ID",
+    "Access Key Secret": "访问密钥 Secret",
     "Aliyun SMS": "阿里云短信服务",
     "Bind": "绑定",
     "Bound successfully": "绑定成功",
@@ -5041,7 +5041,7 @@
     "No repeat": "不重复",
     "No variable": "无变量",
     "No workflow tasks available. Please contact the administrator.": "没有可用的工作流待办，请联系管理员。",
-    "Node in executed workflow cannot be modified": "Node in executed workflow cannot be modified",
+    "Node in executed workflow cannot be modified": "已执行的工作流中的节点不能修改",
     "Node result": "节点数据",
     "Node type": "节点类型",
     "Node with unknown type will cause error. Please delete it or check plugin which provide this type.": "未知类型的节点会导致错误，请删除或检查提供该类型的插件。",

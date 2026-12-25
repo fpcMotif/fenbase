@@ -1,18 +1,355 @@
 {
-  "packages/core/client/src/locale/zh-CN.json": [
-    "Cascade Select",
-    "Cascade select",
-    "Cascade select settings",
-    "Display style",
-    "The current button is hidden and cannot be clicked (this message is only visible when the UI Editor is active)."
+  "missingChineseKeys": {
+    "locales/zh-CN.json": ["@nocobase/client.Display style", "cronstrue.commaEveryHour"],
+    "packages/core/client/src/locale/zh-CN.json": [
+      "Cascade Select",
+      "Cascade select",
+      "Cascade select settings",
+      "Display style",
+      "The current button is hidden and cannot be clicked (this message is only visible when the UI Editor is active)."
+    ],
+    "packages/plugins/@nocobase/plugin-action-duplicate/src/locale/zh-CN.json": [
+      "Bulk edit",
+      "Data will be updated",
+      "Entire collection"
+    ],
+    "packages/plugins/@nocobase/plugin-ui-templates/src/locale/zh-CN.json": ["Target UID"],
+    "packages/plugins/@nocobase/plugin-workflow/src/locale/zh-CN.json": [
+      "If the number of loop calls is too large, there will be performance issues."
+    ]
+  },
+  "extraChineseKeys": {
+    "locales/zh-CN.json": ["cronstrue.commaYearX0ThroughYearX1", "react-js-cron.Display fields"],
+    "packages/core/client/src/locale/zh-CN.json": [
+      "Are you sure you want to duplicate it?",
+      "Are you sure you want to remove it?",
+      "Block height",
+      "Cascader",
+      "Cascader Select",
+      "Cascader select",
+      "Cascader select settings",
+      "CheckboxGroup",
+      "Create record",
+      "Custom column width",
+      "Destroy",
+      "Document title",
+      "Duplicate record",
+      "Edit add new popup",
+      "Edit page",
+      "Edit popup (Add new)",
+      "Edit popup (Select record)",
+      "Edit select record popup",
+      "Ellipsis on text overflow",
+      "Enable add new action",
+      "Enable remove action",
+      "Enable select action",
+      "File picker",
+      "Height",
+      "No permission to add new",
+      "Number format",
+      "Page title",
+      "Please add record",
+      "Please select record",
+      "Popup select",
+      "RadioGroup",
+      "Remove record",
+      "Sub-form settings",
+      "Sub-table settings",
+      "Subform",
+      "Subtable (Inline editing)",
+      "Subtable (Popup editing)",
+      "The block is hidden and only visible when the UI Editor is active",
+      "The button is hidden and only visible when the UI Editor is active",
+      "The current storage \"{{storageName}}\" does not support file uploads.",
+      "The field is hidden and only visible when the UI Editor is active",
+      "Your browser does not support the audio tag.",
+      "Your browser does not support the video tag."
+    ],
+    "packages/plugins/@nocobase/plugin-action-duplicate/src/locale/zh-CN.json": [
+      "Duplicate mode",
+      "Please configure the duplicate fields in duplicate mode configuration"
+    ],
+    "packages/plugins/@nocobase/plugin-action-import/src/server/locale/zh-CN.json": [
+      "Failed to parse field {{field}} in row {{rowIndex}}",
+      "Imported template does not match, please download again."
+    ],
+    "packages/plugins/@nocobase/plugin-ai/src/locale/zh-CN.json": [
+      "Leave empty for no limit",
+      "Local models",
+      "Model options",
+      "Qwen (Tongyi)",
+      "Recommended for third-party OpenAI-compatible APIs (OpenRouter, Groq, Together AI, etc.)",
+      "Retrieve list of all available data sources"
+    ],
+    "packages/plugins/@nocobase/plugin-api-keys/src/server/locale/zh-CN.json": ["Role not found"],
+    "packages/plugins/@nocobase/plugin-auth-sms/src/server/locale/zh-CN.json": [
+      "Please keep and enable at least one authenticator"
+    ],
+    "packages/plugins/@nocobase/plugin-auth/src/server/locale/zh-CN.json": [
+      "Please enter a valid username",
+      "Please enter your username or email",
+      "Please keep and enable at least one authenticator",
+      "The username or email is incorrect, please re-enter"
+    ],
+    "packages/plugins/@nocobase/plugin-block-grid-card/src/locale/zh-CN.json": ["Grid card", "Number of Rows"],
+    "packages/plugins/@nocobase/plugin-block-tree/src/locale/zh-CN.json": [
+      "The title field \"{{name}}\" may have been deleted. Please select another field."
+    ],
+    "packages/plugins/@nocobase/plugin-block-workbench/src/locale/zh-CN.json": ["Ellipsis on text overflow"],
+    "packages/plugins/@nocobase/plugin-comments/src/locale/zh-CN.json": [
+      "Comments settings",
+      "The current collection is not a comment collection, so the comment block cannot be used."
+    ],
+    "packages/plugins/@nocobase/plugin-file-manager/src/locale/zh-CN.json": [
+      "File type is not supported for previewing, please <1>download it to preview</1>"
+    ],
+    "packages/plugins/@nocobase/plugin-workflow-cc/src/locale/zh-CN.json": ["Other information"],
+    "packages/plugins/@nocobase/plugin-workflow-request/src/locale/zh-CN.json": [
+      "If enabled, only the response data will be saved into result, and the status code and headers will be ignored."
+    ],
+    "packages/plugins/@nocobase/plugin-workflow/src/locale/zh-CN.json": [
+      "Advance options",
+      "Collection \"{{collectionName}}\" not found.",
+      "Data source \"{{dataSourceName}}\" not found.",
+      "Enabled",
+      "Generate snowflake ID",
+      "Input workflow result",
+      "Instance ID",
+      "The ID of current server instance",
+      "This type of node can not be used in current type of workflow or execute mode."
+    ]
+  },
+  "orphanChineseFiles": [
+    "packages/core/client/src/locale/cron/zh-CN.json",
+    "packages/plugins/@nocobase/plugin-backup-restore/src/server/locale/zh-CN.json",
+    "packages/plugins/@nocobase/plugin-verification/src/server/locale/zh-CN.json"
   ],
-  "packages/plugins/@nocobase/plugin-action-duplicate/src/locale/zh-CN.json": [
-    "Bulk edit",
-    "Data will be updated",
-    "Entire collection"
-  ],
-  "packages/plugins/@nocobase/plugin-ui-templates/src/locale/zh-CN.json": ["Target UID"],
-  "packages/plugins/@nocobase/plugin-workflow/src/locale/zh-CN.json": [
-    "If the number of loop calls is too large, there will be performance issues."
-  ]
+  "emptyChineseValues": {},
+  "verbatimEnglishValues": {
+    "locales/zh-CN.json": [
+      "@nocobase/client.Add text",
+      "@nocobase/client.Allow uploading multiple files",
+      "@nocobase/client.Assign  data scope for the template",
+      "@nocobase/client.AutoGenId",
+      "@nocobase/client.Convert template to duplicate",
+      "@nocobase/client.Edit block title",
+      "@nocobase/client.Flexible popup",
+      "@nocobase/client.Formula description",
+      "@nocobase/client.Formula error.",
+      "@nocobase/client.Formula mode",
+      "@nocobase/client.Input +, -, *, /, ( ) to calculate, input @ to open field variables.",
+      "@nocobase/client.Permission deined",
+      "@nocobase/client.Popup form",
+      "@nocobase/plugin-action-export-pro.Export mode",
+      "@nocobase/plugin-action-import-pro.Overwrite",
+      "@nocobase/plugin-action-import-pro.Update only",
+      "@nocobase/plugin-ai.Insert current block UI Schema",
+      "@nocobase/plugin-auth-dingtalk.Client ID",
+      "@nocobase/plugin-auth-dingtalk.Client Secret",
+      "@nocobase/plugin-auth-oidc.Access token endpoint",
+      "@nocobase/plugin-auth-oidc.Authorization endpoint",
+      "@nocobase/plugin-auth-oidc.Client id",
+      "@nocobase/plugin-auth-oidc.Client secret",
+      "@nocobase/plugin-auth-oidc.Id token sign alg",
+      "@nocobase/plugin-auth-oidc.JWKS endpoint",
+      "@nocobase/plugin-auth-oidc.Logout endpoint",
+      "@nocobase/plugin-auth-oidc.OIDC Providers",
+      "@nocobase/plugin-auth-oidc.OIDC manager",
+      "@nocobase/plugin-auth-oidc.Openid configuration",
+      "@nocobase/plugin-auth-oidc.Redirect url",
+      "@nocobase/plugin-auth-oidc.Sign in button name, which will be displayed on the sign in page",
+      "@nocobase/plugin-auth-oidc.Userinfo endpoint",
+      "@nocobase/plugin-auth.In configuration mode, the entire column becomes transparent. In non-configuration mode, the entire column will be hidden. Even if the entire column is hidden, its configured default values and other settings will still take effect.",
+      "@nocobase/plugin-backups.Are you sure you want to create new backup",
+      "@nocobase/plugin-charts.Client id",
+      "@nocobase/plugin-charts.Entity id or issuer",
+      "@nocobase/plugin-charts.Login Url",
+      "@nocobase/plugin-charts.Public cert",
+      "@nocobase/plugin-charts.Redirect url",
+      "@nocobase/plugin-charts.SAML Providers",
+      "@nocobase/plugin-charts.SAML manager",
+      "@nocobase/plugin-charts.SP entity id",
+      "@nocobase/plugin-charts.Sign in button name, which will be displayed on the sign in page",
+      "@nocobase/plugin-custom-brand.The \"About\" information is displayed in the top right corner of the page.",
+      "@nocobase/plugin-custom-brand.The \"Brand\" information is displayed at the bottom of the page.",
+      "@nocobase/plugin-email-manager.Mass email",
+      "@nocobase/plugin-email-manager.No email account, click the left bottom + to associated email account",
+      "@nocobase/plugin-field-formula.Compute a value based on the other fields",
+      "@nocobase/plugin-file-manager.Storage base URL",
+      "@nocobase/plugin-file-manager.Storage display name",
+      "@nocobase/plugin-multi-app.Multi-applications",
+      "@nocobase/plugin-notification-in-app-message.Channel name",
+      "@nocobase/plugin-notification-manager.Created At",
+      "@nocobase/plugin-notification-manager.Trigger From",
+      "@nocobase/plugin-ui-templates.Target UID",
+      "@nocobase/plugin-verification.Secret Id",
+      "@nocobase/plugin-verification.Secret Key",
+      "@nocobase/plugin-workflow-action-trigger.Event triggers when submitted a workflow bound form action.",
+      "@nocobase/plugin-workflow-action-trigger.Form data model",
+      "@nocobase/plugin-workflow-action-trigger.Form event",
+      "@nocobase/plugin-workflow-action-trigger.Role of user submitted form",
+      "@nocobase/plugin-workflow-action-trigger.Use a collection to match form data.",
+      "@nocobase/plugin-workflow-action-trigger.User submitted form",
+      "@nocobase/plugin-workflow-approval.Add Approval",
+      "@nocobase/plugin-workflow-approval.Anyone approve or reject as result.",
+      "@nocobase/plugin-workflow-approval.Approve when approvals rate greater than the set percentage, reject when rejections rate greater than or equal to (1 - percentage).",
+      "@nocobase/plugin-workflow-approval.Configure user interface",
+      "@nocobase/plugin-workflow-approval.Delegate Approval",
+      "@nocobase/plugin-workflow-approval.End on reject",
+      "@nocobase/plugin-workflow-approval.Event will be triggered when submitted current workflow bound form action, or new application from approval block.",
+      "@nocobase/plugin-workflow-approval.Everyone approve as approved, or any one reject as rejected.",
+      "@nocobase/plugin-workflow-approval.If checked, the workflow will be terminated after rejection branch processed.",
+      "@nocobase/plugin-workflow-approval.Select Assignees",
+      "@nocobase/plugin-workflow-approval.Title of each task item. Default to node title.",
+      "@nocobase/plugin-workflow-approval.Used to perform manual approval operations within approval workflow, approvers can perform approval action through the to-do list in the approval block, such as approval, rejection or return.",
+      "@nocobase/plugin-workflow-approval.User interface",
+      "@nocobase/plugin-workflow-approval.View user interface",
+      "@nocobase/plugin-workflow-custom-action-trigger.When the \"Trigger Workflow\" button is clicked, the event is triggered based on the single record where the button is located. Suitable for when the data processing is complex and cannot be simply processed by built-in operations (CRUD) of NocoBase, a series of operations can be defined through workflow and triggered through the \"Trigger Workflow\" button.",
+      "@nocobase/plugin-workflow-dynamic-calculation.An expression for calculation in each rows",
+      "@nocobase/plugin-workflow-dynamic-calculation.Dynamic Calculation",
+      "@nocobase/plugin-workflow-javascript.Continue workflow when exception is throw",
+      "@nocobase/plugin-workflow-javascript.Execute a piece of JavaScript.",
+      "@nocobase/plugin-workflow-javascript.Node.js features supported can be found in the documentaion",
+      "@nocobase/plugin-workflow-javascript.Parameter names should be a valid javascript variable",
+      "@nocobase/plugin-workflow-javascript.Repetition of parameter names",
+      "@nocobase/plugin-workflow-javascript.Test script",
+      "@nocobase/plugin-workflow-javascript.The maximum Milliseconds time of the script. 0 means no timeout.",
+      "@nocobase/plugin-workflow-json-variable-mapping.JSON Data source",
+      "@nocobase/plugin-workflow-json-variable-mapping.Transform a JSON object structure",
+      "@nocobase/plugin-workflow-loop.Loop index",
+      "@nocobase/plugin-workflow-loop.Scope variables",
+      "@nocobase/plugin-workflow-notification.Ignore failed sending and continue workflow",
+      "@nocobase/plugin-workflow-notification.Send email. You can use the variables in the upstream nodes as receivers, subject and content of the email.",
+      "@nocobase/plugin-workflow-request-interceptor.Create a record",
+      "@nocobase/plugin-workflow-request-interceptor.Request inteception",
+      "@nocobase/plugin-workflow-request-interceptor.Request to intercept",
+      "@nocobase/plugin-workflow-request-interceptor.The following selected requests all trigger interception on submission",
+      "@nocobase/plugin-workflow-request-interceptor.Triggered before submitting a create, update, or delete request to a collection, so that data validation, logical judgment, etc., can be performed before executing the request, and then either approving the request or rejecting the request by using the \"End process\" node.",
+      "@nocobase/plugin-workflow-request-interceptor.Triggered only when a form bound to this workflow is submitted",
+      "@nocobase/plugin-workflow-request-interceptor.Update a record",
+      "@nocobase/plugin-workflow-request.\"Content-Type\" only support \"application/json\", and no need to specify",
+      "@nocobase/plugin-workflow-request.Timeout config",
+      "@nocobase/plugin-workflow-sql.Execute a SQL statement in database",
+      "@nocobase/plugin-workflow-sql.Usage of SQL query result is not supported yet.",
+      "@nocobase/plugin-workflow-subflow.Set output data of this workflow. When this one is executed as a subflow, the output could be used as variables in downstream nodes of super workflow. If this node is added multiple times, the value of the last node prevails.",
+      "@nocobase/plugin-workflow-subflow.The main workflow in synchronous mode can only select synchronous subflow, while asynchronous mode can select either synchronous or asynchronous subflow.",
+      "@nocobase/plugin-workflow-subflow.The trigger config of this workflow is invalid. Please recheck",
+      "@nocobase/plugin-workflow-subflow.Trigger variables",
+      "@nocobase/plugin-workflow-subflow.Trigger workflow mode",
+      "@nocobase/plugin-workflow-subflow.Trigger workflow type",
+      "@nocobase/plugin-workflow-subflow.Workflow info",
+      "@nocobase/plugin-workflow-subflow.this workflow",
+      "@nocobase/plugin-workflow-webhook.Config HTTP response data.",
+      "@nocobase/plugin-workflow-webhook.Content-type application/json are currently supported.",
+      "@nocobase/plugin-workflow-webhook.Default(status code: 200)",
+      "@nocobase/plugin-workflow-webhook.Header name",
+      "@nocobase/plugin-workflow-webhook.JSON Example",
+      "@nocobase/plugin-workflow-webhook.Please input URL query like \"?query1=item1&query2=item2\"",
+      "@nocobase/plugin-workflow-webhook.Please set user name and password, and callback URL should be",
+      "@nocobase/plugin-workflow-webhook.Query Example",
+      "@nocobase/plugin-workflow-webhook.Request data (to use as variables)",
+      "@nocobase/plugin-workflow-webhook.These request data can only be used as variables in next nodes after the configuration has been parsed.",
+      "@nocobase/plugin-workflow-webhook.Webhook URL",
+      "@nocobase/plugin-workflow-webhook.see in",
+      "@nocobase/plugin-workflow.Arithmetic calculation",
+      "@nocobase/plugin-workflow.Configure calculation",
+      "@nocobase/plugin-workflow.Fields that are not assigned a value will be set to the default value, and those that do not have a default value are set to null.",
+      "@nocobase/plugin-workflow.If the number of loop calls is too large, there will be performance issues.",
+      "@nocobase/plugin-workflow.Maximum number of loop calls",
+      "@nocobase/plugin-workflow.Trigger in executed workflow cannot be modified"
+    ],
+    "packages/core/client/src/locale/zh-CN.json": [
+      "Add text",
+      "Allow uploading multiple files",
+      "Assign  data scope for the template",
+      "AutoGenId",
+      "Convert template to duplicate",
+      "Edit block title",
+      "Flexible popup",
+      "Formula description",
+      "Formula error.",
+      "Formula mode",
+      "Input +, -, *, /, ( ) to calculate, input @ to open field variables.",
+      "Permission deined",
+      "Popup form"
+    ],
+    "packages/plugins/@nocobase/plugin-ai/src/locale/zh-CN.json": ["Insert current block UI Schema"],
+    "packages/plugins/@nocobase/plugin-auth/src/locale/zh-CN.json": [
+      "In configuration mode, the entire column becomes transparent. In non-configuration mode, the entire column will be hidden. Even if the entire column is hidden, its configured default values and other settings will still take effect."
+    ],
+    "packages/plugins/@nocobase/plugin-backups/src/locale/zh-CN.json": ["Are you sure you want to create new backup"],
+    "packages/plugins/@nocobase/plugin-charts/src/locale/zh-CN.json": [
+      "Client id",
+      "Entity id or issuer",
+      "Login Url",
+      "Public cert",
+      "Redirect url",
+      "SAML Providers",
+      "SAML manager",
+      "SP entity id",
+      "Sign in button name, which will be displayed on the sign in page"
+    ],
+    "packages/plugins/@nocobase/plugin-field-formula/src/locale/zh-CN.json": [
+      "Compute a value based on the other fields"
+    ],
+    "packages/plugins/@nocobase/plugin-file-manager/src/locale/zh-CN.json": [
+      "Storage base URL",
+      "Storage display name"
+    ],
+    "packages/plugins/@nocobase/plugin-notification-in-app-message/src/locale/zh-CN.json": ["Channel name"],
+    "packages/plugins/@nocobase/plugin-notification-manager/src/locale/zh-CN.json": ["Created At", "Trigger From"],
+    "packages/plugins/@nocobase/plugin-verification/src/locale/zh-CN.json": ["Secret Id", "Secret Key"],
+    "packages/plugins/@nocobase/plugin-workflow-action-trigger/src/locale/zh-CN.json": [
+      "Event triggers when submitted a workflow bound form action.",
+      "Form data model",
+      "Form event",
+      "Role of user submitted form",
+      "Use a collection to match form data.",
+      "User submitted form"
+    ],
+    "packages/plugins/@nocobase/plugin-workflow-dynamic-calculation/src/locale/zh-CN.json": [
+      "An expression for calculation in each rows",
+      "Dynamic Calculation"
+    ],
+    "packages/plugins/@nocobase/plugin-workflow-javascript/src/locale/zh-CN.json": [
+      "Continue workflow when exception is throw",
+      "Execute a piece of JavaScript.",
+      "Node.js features supported can be found in the documentaion",
+      "Parameter names should be a valid javascript variable",
+      "Repetition of parameter names",
+      "Test script",
+      "The maximum Milliseconds time of the script. 0 means no timeout."
+    ],
+    "packages/plugins/@nocobase/plugin-workflow-json-variable-mapping/src/locale/zh-CN.json": [
+      "JSON Data source",
+      "Transform a JSON object structure"
+    ],
+    "packages/plugins/@nocobase/plugin-workflow-loop/src/locale/zh-CN.json": ["Loop index", "Scope variables"],
+    "packages/plugins/@nocobase/plugin-workflow-notification/src/locale/zh-CN.json": [
+      "Ignore failed sending and continue workflow",
+      "Send email. You can use the variables in the upstream nodes as receivers, subject and content of the email."
+    ],
+    "packages/plugins/@nocobase/plugin-workflow-request-interceptor/src/locale/zh-CN.json": [
+      "Create a record",
+      "Request inteception",
+      "Request to intercept",
+      "The following selected requests all trigger interception on submission",
+      "Triggered before submitting a create, update, or delete request to a collection, so that data validation, logical judgment, etc., can be performed before executing the request, and then either approving the request or rejecting the request by using the \"End process\" node.",
+      "Triggered only when a form bound to this workflow is submitted",
+      "Update a record"
+    ],
+    "packages/plugins/@nocobase/plugin-workflow-request/src/locale/zh-CN.json": [
+      "\"Content-Type\" only support \"application/json\", and no need to specify"
+    ],
+    "packages/plugins/@nocobase/plugin-workflow-sql/src/locale/zh-CN.json": [
+      "Execute a SQL statement in database",
+      "Usage of SQL query result is not supported yet."
+    ],
+    "packages/plugins/@nocobase/plugin-workflow/src/locale/zh-CN.json": [
+      "Arithmetic calculation",
+      "Configure calculation",
+      "Fields that are not assigned a value will be set to the default value, and those that do not have a default value are set to null.",
+      "Maximum number of loop calls"
+    ]
+  }
 }
