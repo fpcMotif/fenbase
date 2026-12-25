@@ -67,7 +67,14 @@
     {
       "files": ["src/demo/**/*.tsx"],
       "rules": {
-        "fenbase/loading-button-without-motion": "error"
+        "fenbase/loading-button-without-motion": "error",
+        "fenbase/no-inline-style-object": "error"
+      }
+    },
+    {
+      "files": ["src/demo/**/*.{ts,tsx}"],
+      "rules": {
+        "fenbase/max-file-lines": "off"
       }
     },
     {

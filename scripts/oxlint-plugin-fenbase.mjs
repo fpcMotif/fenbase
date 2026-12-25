@@ -145,6 +145,81 @@ const noValueFormilyImport = {
   },
 };
 
+function unwrapExpression(expr) {
+  let current = expr;
+  while (
+    current &&
+    (current.type === 'ParenthesizedExpression' ||
+      current.type === 'TSAsExpression' ||
+      current.type === 'TSSatisfiesExpression')
+  ) {
+    current = current.expression;
+  }
+  return current;
+}
+
+const noInlineStyleObject = {
+  meta: {
+    type: 'problem',
+    messages: {
+      inlineStyleObject:
+        'Inline style object: move styles to CSS classes in src/demo/styles.css instead of passing style={{ ... }}.',
+    },
+  },
+  create(context) {
+    return {
+      JSXAttribute(node) {
+        if (node.name?.type !== 'JSXIdentifier' || node.name.name !== 'style') return;
+        if (node.value?.type !== 'JSXExpressionContainer') return;
+        const expr = unwrapExpression(node.value.expression);
+        if (expr?.type === 'ObjectExpression') {
+          context.report({ node, messageId: 'inlineStyleObject' });
+        }
+      },
+    };
+  },
+};
+
+const maxFileLines = {
+  meta: {
+    type: 'suggestion',
+    schema: [
+      {
+        type: 'object',
+        properties: {
+          max: { type: 'integer', minimum: 1 },
+        },
+        additionalProperties: false,
+      },
+    ],
+    messages: {
+      tooManyLines:
+        'File has {{actual}} lines (limit {{max}}). Split into smaller modules instead of growing this file.',
+    },
+  },
+  create(context) {
+    const max = context.options[0]?.max ?? 400;
+    return {
+      Program() {
+        const lines = context.sourceCode.lines;
+        const lineCount = lines.length > 0 && lines[lines.length - 1] === '' ? lines.length - 1 : lines.length;
+        if (lineCount <= max) return;
+        for (let line = max + 1; line <= lineCount; line++) {
+          const lineText = lines[line - 1] ?? '';
+          context.report({
+            loc: {
+              start: { line, column: 0 },
+              end: { line, column: lineText.length },
+            },
+            messageId: 'tooManyLines',
+            data: { actual: String(lineCount), max: String(max) },
+          });
+        }
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'fenbase' },
   rules: {
@@ -152,5 +227,7 @@ export default {
     'loading-button-without-motion': loadingButtonWithoutMotion,
     'migration-datatypes': migrationDatatypes,
     'no-value-formily-import': noValueFormilyImport,
+    'no-inline-style-object': noInlineStyleObject,
+    'max-file-lines': maxFileLines,
   },
 };

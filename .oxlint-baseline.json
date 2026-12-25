@@ -3608,5 +3608,17 @@
   },
   "scripts/release/changelogAndRelease.js": {
     "eslint(no-useless-escape)": 1
+  },
+  "src/demo/App.tsx": {
+    "fenbase(max-file-lines)": 886
+  },
+  "src/demo/DefinitionBuilder.tsx": {
+    "fenbase(max-file-lines)": 154
+  },
+  "src/demo/RequestsPanel.tsx": {
+    "fenbase(max-file-lines)": 648
+  },
+  "src/demo/i18n.ts": {
+    "fenbase(max-file-lines)": 377
   }
 }

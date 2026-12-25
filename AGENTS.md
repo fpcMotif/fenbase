@@ -15,5 +15,5 @@ If `AGENTS.local.md` exists at the repo root, read it once per session. It exten
 
 ## Tests
 
-- One file: `yarn test <path>` (client or server) or `bunx vitest run -c vitest.demo.config.ts` (Fenbase demo and Convex backend).
+- One file: `yarn test <path>` (client or server) or `bun run demo:test` (Fenbase demo and Convex backend).
 - Run server tests one file at a time; concurrent runs share a database and interfere.
