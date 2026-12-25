@@ -189,3 +189,7 @@ input {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   column-gap: 16px;
 }
+
+.demo-builder-checkbox-item {
+  align-self: end;
+}
