@@ -385,3 +385,118 @@ test('docs rules keep a11y and font-display checks in their intended scope', () 
   git(root, 'add', '.');
   expectGate(gate(root, '--staged'));
 });
+
+test('demo rules reject new inline style objects while allowing classes, style references, and unchanged legacy styles', () => {
+  const root = repository();
+  const demoFile = path.join(root, 'src/demo/Example.tsx');
+  const outsideFile = path.join(root, 'scripts/outside-demo.tsx');
+  fs.mkdirSync(path.dirname(demoFile), { recursive: true });
+  fs.writeFileSync(
+    demoFile,
+    [
+      "import React from 'react';",
+      "export const title = 'Legacy';",
+      'export function Example() {',
+      '  return <div style={{ marginTop: 8 }}>Legacy</div>;',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  git(root, 'add', '.');
+  commitWithoutHooks(root, 'legacy inline style');
+  const base = git(root, 'rev-parse', 'HEAD').trim();
+
+  // Editing an unrelated line in the same file does not fail on unchanged legacy inline style
+  fs.writeFileSync(
+    demoFile,
+    [
+      "import React from 'react';",
+      "export const title = 'Updated';",
+      'export function Example() {',
+      '  return <div style={{ marginTop: 8 }}>Legacy</div>;',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  git(root, 'add', '.');
+  expectGate(gate(root, '--staged'));
+
+  // Adding a new inline style object on a changed line fails
+  fs.writeFileSync(
+    demoFile,
+    [
+      "import React from 'react';",
+      "export const title = 'Updated';",
+      'export function Example() {',
+      "  return <div style={{ marginTop: 8 }}><span style={{ color: 'red' }}>New</span></div>;",
+      '}',
+      '',
+    ].join('\n'),
+  );
+  git(root, 'add', '.');
+  expectGate(gate(root, '--staged'), 'no-inline-style-object');
+  commitWithoutHooks(root, 'bad inline style');
+  expectGate(gate(root, '--base', base), 'no-inline-style-object');
+
+  // Using className and a dynamic style reference passes, and non-demo TSX is not flagged
+  fs.writeFileSync(
+    demoFile,
+    [
+      "import React from 'react';",
+      'const dynamicStyle: React.CSSProperties = {};',
+      'export function Example() {',
+      '  return <div className="demo-card"><span style={dynamicStyle}>Clean</span></div>;',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  fs.writeFileSync(
+    outsideFile,
+    "import React from 'react';\nexport function Outside() { return <div style={{ color: 'red' }} />; }\n",
+  );
+  git(root, 'add', '.');
+  expectGate(gate(root, '--staged'));
+  commitWithoutHooks(root, 'clean demo style');
+  expectGate(gate(root, '--base', base));
+});
+
+test('demo max-file-lines guardrail blocks new files over 400 lines and line growth in ratcheted files', () => {
+  const root = repository();
+  const baselinePath = path.join(root, '.oxlint-baseline.json');
+  fs.writeFileSync(baselinePath, '{}\n');
+  fs.mkdirSync(path.join(root, 'src/demo'), { recursive: true });
+
+  const makeLines = (count: number, label = 'v') =>
+    `${Array.from({ length: count }, (_, index) => `export const ${label}${index + 1} = ${index + 1};`).join('\n')}\n`;
+
+  // File at exact 400-line limit passes lint-ratchet
+  const okFile = path.join(root, 'src/demo/ok.ts');
+  fs.writeFileSync(okFile, makeLines(400, 'ok'));
+  expect(run(root, 'bun', [script('lint-ratchet.ts')]).status).toBe(0);
+
+  // New file with 401 lines fails lint-ratchet
+  const longFile = path.join(root, 'src/demo/too-long.ts');
+  fs.writeFileSync(longFile, makeLines(401, 'long'));
+  const overLimit = run(root, 'bun', [script('lint-ratchet.ts')]);
+  expect(overLimit.status).toBe(1);
+  expect(overLimit.stderr).toContain('max-file-lines');
+  expect(overLimit.stderr).toContain('above baseline');
+
+  // Existing ratcheted file passes at baseline line count and allows in-place edits
+  fs.writeFileSync(baselinePath, `${JSON.stringify({ 'src/demo/too-long.ts': { 'fenbase(max-file-lines)': 1 } })}\n`);
+  git(root, 'add', '.');
+  commitWithoutHooks(root, 'ratcheted demo file');
+  expect(run(root, 'bun', [script('lint-ratchet.ts')]).status).toBe(0);
+
+  fs.writeFileSync(longFile, makeLines(401, 'edited'));
+  git(root, 'add', '.');
+  expectGate(gate(root, '--staged'));
+  expect(run(root, 'bun', [script('lint-ratchet.ts')]).status).toBe(0);
+
+  // Growing the ratcheted file by 1 line fails lint-ratchet
+  fs.writeFileSync(longFile, makeLines(402, 'edited'));
+  const grown = run(root, 'bun', [script('lint-ratchet.ts')]);
+  expect(grown.status).toBe(1);
+  expect(grown.stderr).toContain('max-file-lines');
+  expect(grown.stderr).toContain('above baseline');
+});

@@ -252,7 +252,7 @@ function directoryAllocatedBytes(dirPath: string): number {
   if (stat.isSymbolicLink()) return 0;
   if (stat.isFile()) return stat.size;
   if (!stat.isDirectory()) return 0;
-  let total = stat.size;
+  let total = 0;
   for (const entry of fs.readdirSync(dirPath)) {
     total += directoryAllocatedBytes(path.join(dirPath, entry));
   }

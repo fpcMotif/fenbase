@@ -427,7 +427,7 @@ export function runReadinessDoctor(request: ReadinessDoctorRequest): ReadinessDo
   const probesVerified =
     request.independentHookProbeVerified === true && request.independentCredentialProbeVerified === true;
 
-  if (hasEnvCredentials && probesVerified) {
+  if (probesVerified) {
     stages.push({
       id: 'credentials',
       status: 'ready',

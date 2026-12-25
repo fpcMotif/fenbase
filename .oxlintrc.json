@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc", "promise", "jsx-a11y"],
+  "jsPlugins": ["./scripts/oxlint-plugin-fenbase.mjs"],
   "options": {
     "respectEslintDisableDirectives": true
   },
@@ -56,6 +57,12 @@
       "files": ["**/e2e/**/*.{ts,js,tsx,jsx}", "**/__e2e__/**/*.{ts,js,tsx,jsx}"],
       "rules": {
         "react/rules-of-hooks": "off"
+      }
+    },
+    {
+      "files": ["src/demo/**/*.{ts,tsx}"],
+      "rules": {
+        "fenbase/max-file-lines": ["warn", { "max": 400 }]
       }
     }
   ],
