@@ -20,6 +20,11 @@ export const useStyles = genStyleHook('nb-mobile', (token) => {
       WebkitOverflowScrolling: 'touch',
       display: 'initial',
 
+      'input, textarea, select, .ant-input, .ant-input-affix-wrapper input, .ant-input-number-input, .ant-select-selection-search-input, .ant-picker-input > input':
+        {
+          fontSize: '16px',
+        },
+
       '& ::-webkit-scrollbar': {
         display: 'none',
       },

@@ -19,6 +19,7 @@ import {
   useAssociationFieldModeContext,
   usePlugin,
   usePopupSettings,
+  useViewport,
   zIndexContext,
 } from '@nocobase/client';
 import React, { FC } from 'react';
@@ -63,27 +64,10 @@ export const Mobile = () => {
   const mobilePlugin = usePlugin(PluginMobileClient);
   const MobileRouter = mobilePlugin.getRouterComponent();
   const AdminProviderComponent = mobilePlugin?.options?.config?.skipLogin ? React.Fragment : AdminProvider;
-  // 设置的移动端 meta
+  useViewport({ enabled: !isDesktop, viewportFit: 'cover' });
   React.useEffect(() => {
     if (!isDesktop) {
-      let viewportMeta = document.querySelector('meta[name="viewport"]');
-      if (!viewportMeta) {
-        viewportMeta = document.createElement('meta');
-        viewportMeta.setAttribute('name', 'viewport');
-        document.head.appendChild(viewportMeta);
-      }
-      viewportMeta.setAttribute(
-        'content',
-        'width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover',
-      );
-
       document.body.style.backgroundColor = PageBackgroundColor;
-      document.body.style.overflow = 'hidden';
-
-      // 触发视图重绘
-      const fakeBody = document.createElement('div');
-      document.body.appendChild(fakeBody);
-      document.body.removeChild(fakeBody);
     }
   }, []);
 
@@ -110,6 +94,28 @@ export const Mobile = () => {
               marginBlock: 12,
               borderRadiusBlock: 8,
               fontSize: 14,
+            },
+            components: {
+              Input: {
+                inputFontSize: 16,
+                inputFontSizeSM: 16,
+                inputFontSizeLG: 16,
+              },
+              InputNumber: {
+                inputFontSize: 16,
+                inputFontSizeSM: 16,
+                inputFontSizeLG: 16,
+              },
+              Select: {
+                fontSize: 16,
+                fontSizeSM: 16,
+                fontSizeLG: 16,
+              },
+              DatePicker: {
+                inputFontSize: 16,
+                inputFontSizeSM: 16,
+                inputFontSizeLG: 16,
+              },
             },
             algorithm: theme.compactAlgorithm,
           }}

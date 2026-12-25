@@ -35,6 +35,7 @@ import {
   useApp,
   useCompile,
   useRequest,
+  useViewport,
   VariablesProvider,
 } from '@nocobase/client';
 import type { ISchema } from '@nocobase/client';
@@ -489,24 +490,10 @@ function InternalPublicForm() {
       setPasswordErrorMessage(t('Incorrect password'));
     }
   }, [error, t]);
-  // 设置的移动端 meta
+  useViewport({ enabled: !isDesktop });
   useEffect(() => {
     if (!isDesktop) {
-      let viewportMeta = document.querySelector('meta[name="viewport"]');
-      if (!viewportMeta) {
-        viewportMeta = document.createElement('meta');
-        viewportMeta.setAttribute('name', 'viewport');
-        document.head.appendChild(viewportMeta);
-      }
-      viewportMeta.setAttribute('content', 'width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no');
-
       document.body.style.backgroundColor = PageBackgroundColor;
-      document.body.style.overflow = 'hidden';
-
-      // 触发视图重绘
-      const fakeBody = document.createElement('div');
-      document.body.appendChild(fakeBody);
-      document.body.removeChild(fakeBody);
     }
   }, []);
 

@@ -43,6 +43,7 @@ const mocks = vi.hoisted(() => {
     flowModelRendererModel: null as { uid?: string } | null,
     flowViewContext: null as MockFlowContext | null,
     publicFormFlowModelRepository: vi.fn(),
+    useViewport: vi.fn(),
     useRequest: vi.fn(() => ({
       data: {
         data: {
@@ -206,6 +207,7 @@ vi.mock('@nocobase/client', () => {
     }),
     useCompile: () => (value: string) => value,
     useRequest: mocks.useRequest,
+    useViewport: mocks.useViewport,
   };
 });
 
@@ -260,6 +262,7 @@ describe('PublicFormPage', () => {
     mocks.flowModelRendererModel = null;
     mocks.flowViewContext = null;
     mocks.publicFormFlowModelRepository.mockClear();
+    mocks.useViewport.mockClear();
     mocks.useRequest.mockClear();
     mocks.useRequest.mockReturnValue({
       data: {
@@ -296,6 +299,8 @@ describe('PublicFormPage', () => {
     expect(publicFormContainer?.style.minHeight).toBe('100dvh');
     expect(publicFormContainer?.style.overflowY).toBe('auto');
     expect(publicFormContainer?.style.WebkitOverflowScrolling).toBe('touch');
+    expect(mocks.useViewport).toHaveBeenCalledWith({ enabled: true });
+    expect(document.body.style.overflow).not.toBe('hidden');
   });
 
   it('falls back to the viewport height supported by jsdom when dvh is unavailable', async () => {
