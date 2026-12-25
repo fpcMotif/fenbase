@@ -32,6 +32,7 @@
     "demo:dev": "vite --config vite.config.ts",
     "demo:build": "vite build --config vite.config.ts",
     "demo:typecheck": "tsc --noEmit -p tsconfig.demo.json",
+    "demo:test": "vitest run -c vitest.demo.config.ts",
     "demo:deploy": "bun run demo:build && bunx wrangler deploy -c wrangler.worker.json",
     "demo:verify": "bun --tsconfig-override tsconfig.demo.json scripts/demo-verify.ts",
     "demo:collection-journey": "bun --tsconfig-override tsconfig.demo.json scripts/demo-collection-journey.ts",

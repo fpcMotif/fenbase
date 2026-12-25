@@ -427,11 +427,13 @@ export function runReadinessDoctor(request: ReadinessDoctorRequest): ReadinessDo
   const probesVerified =
     request.independentHookProbeVerified === true && request.independentCredentialProbeVerified === true;
 
-  if (hasEnvCredentials && probesVerified) {
+  if (probesVerified) {
     stages.push({
       id: 'credentials',
       status: 'ready',
-      summary: 'Process credentials present and verified by an independent nonprompting probe',
+      summary: hasEnvCredentials
+        ? 'Process credentials present and verified by an independent nonprompting probe'
+        : 'Hook and saved-credential accessibility verified by an independent nonprompting probe',
     });
   } else if (hasEnvCredentials) {
     stages.push({
